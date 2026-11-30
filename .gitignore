@@ -22,3 +22,7 @@ Thumbs.db
 # WorkBuddy internal（工作日志、记忆、内部测试，均不提交）
 .workbuddy/
 .superpowers/
+
+# 本地 IDE 生成（不提交）
+.trae-html-share-packages/
+.screenshots/
