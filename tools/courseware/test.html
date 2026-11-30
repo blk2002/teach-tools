@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>课件生成器 · 单元测试</title>
+<style>body{font-family:Consolas,monospace;padding:24px;background:#fafbfc}
+.pass{color:#1a7a4c}.fail{color:#c0392b;font-weight:700}
+h2{border-bottom:1px solid #eee;padding-bottom:6px}
+pre{background:#f6f8fa;padding:8px;border-radius:4px;font-size:12px}</style></head>
+<body>
+<h1>课件生成器 单元测试</h1><div id="out"></div>
+<script src="js/tokenizer.js"></script>
+<script src="js/layout-engine.js"></script>
+<script src="js/layouts.js"></script>
+<script>
+let pass = 0, fail = 0;
+function assertEqual(actual, expected, msg) {
+  const a = JSON.stringify(actual), e = JSON.stringify(expected);
+  if (a === e) { pass++; console.log('%c✓ ' + msg, 'color:#1a7a4c'); }
+  else { fail++;
+    console.error('✗ ' + msg + '\n  期望: ' + e + '\n  实际: ' + a);
+    document.getElementById('out').innerHTML +=
+      '<div class="fail">✗ ' + msg + '</div><pre>期望: ' + e + '\n实际: ' + a + '</pre>';
+  }
+}
+function summary() {
+  document.getElementById('out').innerHTML =
+    '<h2 class="' + (fail ? 'fail' : 'pass') + '">通过 ' + pass + ' / 失败 ' + fail + '</h2>' +
+    document.getElementById('out').innerHTML;
+}
+
+// --- tokenizer ---
+assertEqual(
+  cwTokenize('for i in range(3):', 'python').map(t => t.type),
+  ['keyword','space','plain','space','keyword','space','func','plain','plain','plain','plain'],
+  'python: for 循环关键字与函数名识别'
+);
+assertEqual(
+  cwTokenize('print("你好")', 'python').map(t => t.type),
+  ['func','plain','string','plain'],
+  'python: 字符串整体识别（不被中文切开）'
+);
+assertEqual(
+  cwTokenize('# 打招呼机器人', 'python').map(t => t.type),
+  ['comment'],
+  'python: 整行 # 注释'
+);
+assertEqual(
+  cwTokenize('cout << "hi"; // 输出', 'cpp').map(t => t.type),
+  ['plain','space','plain','plain','space','string','plain','space','comment'],
+  'cpp: // 行尾注释'
+);
+assertEqual(
+  cwTokenize('int x = 5;', 'cpp').map(t => t.type),
+  ['keyword','space','plain','space','plain','space','plain','plain'],
+  'cpp: int 关键字'
+);
+
+// --- layout-engine ---
+const elemsB = CW_LAYOUTS.code.variants.b;
+
+assertEqual(
+  cwLayoutElements(elemsB, { content: { code:'x', tip:'有 tip', output:null } })
+    .map(e => e.role + ':' + e.box.y + ':' + e.box.h),
+  ['title:9:10', 'code:21:61', 'tip:84:8'],
+  'output 为空时其整行移除，code(flex) 吸收 21%（行高 19 + 间距 2）'
+);
+assertEqual(
+  cwLayoutElements(elemsB, { content: { code:'x', tip:null, output:null } })
+    .map(e => e.role + ':' + e.box.y + ':' + e.box.h),
+  ['title:9:10', 'code:21:71'],
+  'tip 和 output 都为空时，两行共 29% 全给 code'
+);
+assertEqual(
+  cwLayoutElements(elemsB, { content: { code:'x', tip:'t', output:'1\n2' } })
+    .map(e => e.role + ':' + e.box.y + ':' + e.box.h),
+  ['title:9:10', 'code:21:40', 'output:63:19', 'tip:84:8'],
+  '三者都有时各占一行、互不重叠；output 紧邻 code，tip 排到最外侧'
+);
+
+// 同一 row 的元素水平并排（concept：左语法、右要点）
+assertEqual(
+  cwLayoutElements(CW_LAYOUTS.concept.elements, { content: { syntax:'a', points:['b'] } })
+    .map(e => e.role + ':' + e.box.x + ':' + e.box.y + ':' + e.box.h),
+  ['title:14:9:10', 'syntax:14:21:70', 'points:51:21:70'],
+  'concept：syntax 与 points 同 row，y 与 h 相同、x 不同'
+);
+
+// 版式数据自检：任何版式满载时总高都不得超出画布
+assertEqual(cwCheckLayouts(), [], '所有版式总高 ≤100%（有超出说明版式数据写错了）');
+
+// 4b：再接一次版式自检，确保改动版式后能立刻发现坐标写错
+if (typeof cwCheckLayouts === 'function') {
+  const bad = cwCheckLayouts();
+  assertEqual(bad, [], '版式总高自检' + (bad.length ? '：' + bad.join('；') : ''));
+}
+
+summary();
+</script>
+</body></html>

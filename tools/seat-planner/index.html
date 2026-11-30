@@ -1,0 +1,286 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>座位表生成器 - TeachTools</title>
+  <link rel="stylesheet" href="../../css/style.css?v=42">
+  <link rel="stylesheet" href="style.css?v=17">
+</head>
+<body>
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__inner">
+      <div class="page-loader__spinner" aria-hidden="true"></div>
+      <img class="page-loader__avatar" src="../../assets/avatar.jpg" alt="路宽">
+      <div class="page-loader__name">路宽</div>
+      <div class="page-loader__bio">我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。</div>
+    </div>
+  </div>
+
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏（和首页保持一致） -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <!-- 侧边栏收起/展开按钮（放在 sidebar 内部，常驻可见，不依赖 top-nav） -->
+      <button class="sidebar-toggle" id="sidebarToggle" title="收起/展开侧边栏">
+        ◀
+      </button>
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="../../assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item">
+          <span class="contact-icon">🔗</span>
+          <span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback>
+          💬 提建议 / 联系我
+        </button>
+        <div class="copyright">
+          © 2026 TeachTools<br>Made with ♥ by 你
+        </div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标：sidebar 被响应式 translate 隐藏时，从屏幕最左侧点出 sidebar -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">
+      ☰
+    </button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航 -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="../../index.html" class="btn btn-secondary btn-sm sp-back-btn">← 返回工具箱</a>
+          <span class="sp-nav-title"><span class="sp-nav-icon">🪑</span>座位表生成器</span>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser"></span>
+          <button class="btn-logout" id="pg_logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- 工具栏：设置 + 导出按钮 -->
+        <div class="card sp-toolbar">
+          <div class="sp-toolbar-group sp-toolbar--main">
+            <label class="sp-label">行数：
+              <input type="number" id="rowCount" min="1" max="15" value="6" class="sp-input-num">
+            </label>
+            <label class="sp-label">列数：
+              <input type="number" id="colCount" min="2" max="16" step="2" value="8" class="sp-input-num">
+            </label>
+            <button class="btn btn-sm btn-primary" id="applyLayoutBtn">应用布局</button>
+          </div>
+          <div class="sp-toolbar-group sp-toolbar--desktop">
+            <button class="btn btn-sm btn-secondary" id="clearSeatsBtn">🗑️ 清空座位</button>
+            <button class="btn btn-sm btn-secondary" id="exportPdfBtn">📄 导出 PDF</button>
+            <button class="btn btn-sm btn-secondary" id="exportExcelBtn">📊 导出 Excel</button>
+          </div>
+          <div class="sp-toolbar-group sp-toolbar--mobile-settings">
+            <button class="btn btn-sm btn-secondary" id="mobileMoreBtn" title="更多">⚙️</button>
+            <div class="sp-mobile-dropdown" id="mobileMoreDropdown">
+              <button class="sp-mobile-dropdown__item" id="mobileEditNamesBtn" type="button">✏️ 编辑名单</button>
+              <button class="sp-mobile-dropdown__item" id="mobileImportBtn" type="button">📥 导入名单</button>
+              <button class="sp-mobile-dropdown__item" id="mobileToggleNumberBtn" type="button">🔢 显示号数</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 手机端 Tab 切换 -->
+        <div class="sp-tabs" role="tablist">
+          <button class="sp-tab active" data-tab="seats" role="tab" aria-selected="true">座位表</button>
+          <button class="sp-tab" data-tab="names" role="tab" aria-selected="false">学生名单</button>
+        </div>
+
+        <!-- 主要工作区：左名单 + 右座位网格 -->
+        <div class="sp-workspace" data-active-tab="seats">
+
+          <!-- 学生名单区 -->
+          <div class="card sp-panel" id="studentPanel">
+            <div class="card-header sp-panel-header">
+              <div class="sp-panel-title-row">
+                <span class="sp-panel-title">👥 学生名单</span>
+                <span id="namesTotalBadge" class="sp-total-badge">共 0 人</span>
+              </div>
+              <div class="sp-panel-actions">
+                <button class="btn btn-sm btn-secondary btn-toggle" id="toggleShowNumberBtn" title="在名单卡片与座位上显示学号（1、2、3…）" aria-pressed="false">
+                  <span class="toggle-dot"></span>🔢 号数
+                </button>
+                <button class="btn btn-sm btn-secondary" id="editNamesBtn">✏️ 编辑</button>
+                <button class="btn btn-sm btn-secondary" id="importExcelBtn" title="从 Excel 导入（自动识别姓名列）">📥 导入</button>
+                <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display:none;">
+              </div>
+            </div>
+            <div class="card-body sp-student-list" id="studentList">
+              <div class="sp-empty-hint">点击"编辑名单"添加学生</div>
+            </div>
+            <div class="card-footer sp-student-footer">
+              <span id="unassignedCount">待安排：0 人</span>
+              <span id="assignedCount">已就座：0 人</span>
+            </div>
+          </div>
+
+          <!-- 座位网格区 -->
+          <div class="card sp-grid-wrap">
+            <!-- 讲台 -->
+            <div class="sp-podium">讲&nbsp;&nbsp;台</div>
+            <!-- 网格（可滚动） -->
+            <div class="sp-grid-scroll" id="gridScroll">
+              <div class="sp-grid" id="seatGrid"></div>
+            </div>
+            <div class="sp-grid-hint">💡 把左侧学生卡片拖到座位上；座位间也可以互相拖拽交换位置；拖回名单区可取消座位</div>
+          </div>
+
+        </div>
+
+        <!-- 手机端底部固定操作栏 -->
+        <div class="sp-mobile-actions">
+          <button class="sp-mobile-actions__btn sp-mobile-actions__btn--danger" id="mobileClearSeatsBtn" type="button">🗑️ 清空</button>
+          <button class="sp-mobile-actions__btn sp-mobile-actions__btn--primary" id="mobileExportPdfBtn" type="button">📄 PDF</button>
+          <button class="sp-mobile-actions__btn sp-mobile-actions__btn--success" id="mobileExportExcelBtn" type="button">📊 Excel</button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- 编辑名单弹窗 -->
+  <div class="modal-overlay" id="namesModal">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-header">
+        <h3>✏️ 编辑学生名单</h3>
+        <button class="modal-close" data-close-names>&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- 两种模式切换 + 粘贴区 -->
+        <div class="names-modal-toolbar">
+          <div style="color:var(--text-secondary); font-size:13px;">
+            💡 按号数逐个编辑，或切到「文本模式」粘贴整段名单（每行一个姓名）
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-secondary" id="switchNamesModeBtn" type="button">📝 文本模式</button>
+            <button class="btn btn-sm btn-secondary" id="clearAllNamesBtn" type="button">🗑️ 清空全部</button>
+          </div>
+        </div>
+
+        <!-- 文本模式：隐藏默认，切换时显示 -->
+        <div id="namesTextMode" class="names-mode-panel" style="display:none;">
+          <textarea id="namesTextarea" placeholder="张三&#10;李四&#10;王五" style="min-height: 260px;"></textarea>
+          <p style="color:var(--text-secondary); font-size:12px; margin-top:6px;">
+            保存后会自动按顺序生成号数。
+          </p>
+        </div>
+
+        <!-- 列表模式（默认） -->
+        <div id="namesListMode" class="names-mode-panel">
+          <div id="namesListContainer" class="names-list"></div>
+          <button type="button" class="btn btn-ghost btn-block" id="addNameRowBtn" style="margin-top:10px;">
+            ➕ 新增一个学生
+          </button>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <span id="namesCountHint" style="color:var(--text-muted); font-size:13px;">共 0 人</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" data-close-names>取消</button>
+          <button class="btn btn-primary" id="saveNamesBtn">保存名单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 反馈弹窗（复用模板结构） -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedbackOptionsView">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+            欢迎提出你的想法和建议！选择一种方式联系我：
+          </p>
+          <div class="feedback-options">
+            <div class="feedback-option" id="feedbackOptionEmail">
+              <div class="feedback-option-icon">📧</div>
+              <div class="feedback-option-text">
+                <h4>发邮件给我</h4>
+                <p>查看我的邮箱地址，直接发邮件</p>
+              </div>
+            </div>
+            <div class="feedback-option" id="feedbackOptionMessage">
+              <div class="feedback-option-icon">✍️</div>
+              <div class="feedback-option-text">
+                <h4>在线留言</h4>
+                <p>填写表单留言，我会尽快查看</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="feedbackEmailView" style="display: none;">
+          <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">
+            你可以通过以下邮箱联系我：
+          </p>
+          <div class="email-display">
+            2875902295@qq.com
+          </div>
+        </div>
+        <div id="feedbackMessageView" style="display: none;">
+          <div class="form-group">
+            <label for="feedbackName">你的称呼（选填）</label>
+            <input type="text" id="feedbackName" placeholder="怎么称呼你？">
+          </div>
+          <div class="form-group">
+            <label for="feedbackEmailInput">你的邮箱（选填，方便我回复）</label>
+            <input type="email" id="feedbackEmailInput" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label for="feedbackMessageText">留言内容 *</label>
+            <textarea id="feedbackMessageText" placeholder="说说你的想法、建议或者遇到的问题..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="submitFeedback">
+            提交留言
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第三方库：导出 -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- 项目基础脚本 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/supabase.js?v=2026sep01-42"></script>
+  <script src="../../js/auth.js?v=2026sep03-1"></script>
+  <script src="../../js/app.js?v=2026sep01-42"></script>
+  <!-- 工具脚本 -->
+  <script src="script.js?v=2026sep07-2"></script>
+
+  <script src="../../js/page-loader.js?v=1" defer></script>
+</body>
+</html>

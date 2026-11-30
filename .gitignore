@@ -1,0 +1,24 @@
+# Environment variables（密钥、本地配置等敏感信息，切勿提交）
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# WorkBuddy internal（工作日志、记忆、内部测试，均不提交）
+.workbuddy/
+.superpowers/

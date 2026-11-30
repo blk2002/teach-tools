@@ -1,0 +1,896 @@
+/* ==========================================================
+   成绩分析器 · 样式（全新版本，替换旧三栏计算器样式）
+   Layout: content-wrapper card 式
+   ========================================================== */
+
+/* 与座位表/值日表工具一致：1400px 大屏居中 */
+.page > .content-wrapper,
+.content-wrapper { max-width: 1400px; margin: 0 auto; }
+
+.page-header .subtitle { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+
+/* -------- 上传/搜索/阈值 卡片 -------- */
+.gc-upload-card { padding: 20px 24px; }
+.gc-upload-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+}
+.gc-upload-title { font-weight: 600; font-size: 14px; color: var(--primary-dark); }
+.gc-upload-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.6; }
+.gc-search-box { background: rgba(30,90,94,0.03); padding: 14px 16px; border-radius: 12px; border: 1px dashed rgba(30,90,94,0.18); }
+.gc-th-row-wrap { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border-color); }
+.gc-th-title { font-weight: 600; font-size: 13px; color: var(--primary-dark); margin-bottom: 10px; }
+.gc-threshold-row {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+.gc-threshold-row input[type=number] {
+  width: 66px; padding: 6px 8px;
+  border: 1px solid var(--border-color); border-radius: 8px;
+  font-size: 13px; text-align: center;
+}
+.gc-threshold-row input[type=number]:focus { outline: none; border-color: var(--primary); }
+
+/* -------- 阈值条目（动态生成：色点 + 名字输入 + ≥ + 分数输入 + 删除） -------- */
+#gcThresholdList {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+.gc-th-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 6px;
+  background: rgba(30,90,94,0.04);
+  border: 1px solid rgba(30,90,94,0.12);
+  border-radius: 10px;
+}
+.gc-th-item .gc-th-dot {
+  width: 12px; height: 12px; border-radius: 50%; flex: none;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+}
+.gc-th-item .gc-th-name {
+  border: none; background: transparent;
+  width: 54px; padding: 2px 2px;
+  font-size: 13px; font-weight: 600; color: var(--primary-dark);
+  border-radius: 4px; text-align: left;
+}
+.gc-th-item .gc-th-name:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+  background: #fff;
+}
+.gc-th-item .gc-th-ge {
+  font-size: 13px; color: var(--text-muted); font-weight: 500;
+}
+.gc-th-item input[type=number].gc-th-min {
+  width: 64px; padding: 5px 6px;
+  border: 1px solid var(--border-color); border-radius: 8px;
+  font-size: 13px; text-align: center; background: #fff;
+}
+.gc-th-item input[type=number].gc-th-min:focus {
+  outline: none; border-color: var(--primary);
+}
+.gc-th-item .gc-th-del {
+  width: 20px; height: 20px; line-height: 18px; text-align: center;
+  padding: 0; margin-left: 2px;
+  border-radius: 50%; border: 1px solid rgba(30,90,94,0.15);
+  background: #fff; color: #8ea2a5; font-size: 13px; cursor: pointer;
+  flex: none;
+}
+.gc-th-item .gc-th-del:hover {
+  background: #fff2f2; color: #c0392b; border-color: #e4b8b8;
+}
+/* 不及格档条目：略偏红底色，与不及格档红色色点呼应 */
+.gc-th-item.gc-th-item--fail {
+  background: rgba(166,50,50,0.06);
+  border-color: rgba(166,50,50,0.22);
+}
+.gc-th-item.gc-th-item--fail .gc-th-name--fail { color: #8e1f1f; }
+/* 占位"分数输入框"：与其他条目的 number 输入框同尺寸同位置（显示 — 灰色，告诉用户不可改分） */
+.gc-th-min--placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 28px;
+  border: 1px dashed rgba(166,50,50,0.25);
+  border-radius: 8px;
+  background: #fff;
+  color: rgba(166,50,50,0.6);
+  font-size: 13px;
+  font-weight: 500;
+  user-select: none;
+}
+/* 🔒 占位"删除按钮"：跟其他 × 按钮宽高对齐，告诉用户不可删除 */
+.gc-th-del--lock:disabled {
+  width: 20px; height: 20px; line-height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(30,90,94,0.15);
+  background: #ffffff;
+  color: #8ea2a5;
+  font-size: 11px;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+.gc-th-spacer { flex: 1; min-width: 10px; }
+.gc-seg-label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; }
+.gc-seg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.gc-seg-a { background: #1aa26A; }
+.gc-seg-b { background: #1e5a5e; }
+.gc-seg-c { background: #e0a800; }
+.gc-seg-d { background: #A63232; }
+.btn.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* -------- 指标卡 9 张（现位于 2×2 栅格左上卡片内，左侧收窄放置） -------- */
+.gc-stat-cards-wrap .gc-stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 12px;
+  margin: 12px 0 2px 0;    /* 贴合卡片标题 / 底部留白 */
+  max-width: none;         /* 去掉居中 1080px，占满左卡片整宽 */
+  padding: 0;
+  width: 100%;
+}
+.gc-stat-cards-wrap .gc-stat {
+  padding: 10px 12px;      /* 内边距收紧，9 格整体更窄 */
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow .15s ease, transform .15s ease;
+  min-height: 72px;        /* 最小高度统一，整体紧凑 */
+}
+.gc-stat-cards-wrap .gc-stat:hover { box-shadow: 0 4px 14px rgba(30,90,94,0.08); transform: translateY(-1px); }
+.gc-stat-cards-wrap .gc-stat .lbl { font-size: 11.5px; color: var(--text-muted); letter-spacing: .02em; }
+.gc-stat-cards-wrap .gc-stat .val { font-size: 20px; font-weight: 700; color: var(--primary-dark); margin-top: 2px; }
+.gc-stat-cards-wrap .gc-stat .sub { font-size: 10.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+/* 💠 指标卡底部聚焦学生对照小字 */
+.gc-stat-cards-wrap .gc-stat .gc-focus-row {
+  display: block;
+  font-size: 11px;
+  color: #1e5a5e;
+  line-height: 1.45;
+  margin-top: 5px;
+  padding: 4px 6px;
+  background: rgba(30,90,94,0.06);
+  border-left: 2px solid #1e5a5e;
+  border-radius: 4px;
+  word-break: break-all;
+}
+.gc-stat-cards-wrap .gc-stat .gc-focus-row b { color: #1e5a5e; font-weight: 700; }
+.gc-stat-cards-wrap .gc-stat.type-hi .val { color: #1aa26a; }
+.gc-stat-cards-wrap .gc-stat.type-lo .val { color: #A63232; }
+.gc-stat-cards-wrap .gc-stat.type-ex .val { color: #1e5a5e; }
+.gc-stat-cards-wrap .gc-stat::after {
+  content: ''; position: absolute; right: -14px; bottom: -14px;
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, rgba(42,166,157,.10), rgba(237,113,75,.08));
+  pointer-events: none;
+}
+
+/* 兜底：若页面其他地方直接引用 .gc-stat-cards（无 wrap），保持基本可用样式 */
+.gc-stat-cards:not(.gc-stat-cards-wrap .gc-stat-cards) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 14px;
+  margin-top: 18px;
+}
+
+/* -------- 4 卡片 2×2 栅格：左上 9格 / 右上 柱图 / 左下 饼图 / 右下 汇总表 -------- */
+.gc-analysis-grid {
+  display: grid;
+  /* 左列略窄：9格+饼图收靠左；右列略宽：柱图+汇总表有更大空间 → 用户需求 "9格宽度变窄左移，右边放柱图" */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: auto auto;
+  gap: 12px 14px;
+  margin-top: 14px;
+}
+.gc-chart-card {
+  padding: 16px 18px;
+  overflow: hidden; /* 兜底：任何子元素都不会突破卡片圆角边界 */
+}
+/* 饼图卡（左下）：允许更高的饼图+图例自适应 */
+.gc-analysis-grid > .gc-chart-card:nth-child(3) { min-height: 280px; }
+
+@media (max-width: 1100px) {
+  .gc-analysis-grid {
+    /* <1100px：两列等宽，仍保持 2×2 */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 820px) {
+  .gc-analysis-grid {
+    /* <820px：单列垂直堆叠：9格 → 柱图 → 饼图 → 汇总表 */
+    grid-template-columns: 1fr;
+  }
+}
+/* 删除旧 760px 三栏布局专用断点（已由 820px 的 2×2→单列堆叠规则覆盖） */
+.gc-chart-title { font-weight: 600; font-size: 14px; color: var(--primary-dark); }
+.gc-chart-sub { font-size: 11px; color: var(--text-muted); margin-left: 4px; font-weight: 400; }
+.gc-chart-body { margin-top: 14px; height: 240px; width: 100%; position: relative; }
+
+/* 柱状图（纯 DOM） */
+.gc-bar {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 18px; align-items: end;
+  height: 100%;
+  /* 上 padding 预留 92px：给柱顶的「💠 学生焦点气泡」足够空间（气泡最高 ~ 82px）
+     左/右 padding 预留 18px：气泡最大宽 280px，在最左/最右列时也不会冲出卡片边缘
+     保证气泡的 4 边框线 / 4 圆角不会被父容器 border-radius 裁切，任何档位都完整。 */
+  padding: 92px 18px 28px 18px;
+  border-bottom: 1px solid var(--border-color);
+  position: relative;
+}
+.gc-bar-col {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  height: 100%; gap: 6px; position: relative;
+}
+.gc-bar-rect {
+  width: 100%; max-width: 72px;
+  border-radius: 10px 10px 4px 4px;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.05);
+  transition: height .35s ease, background .2s ease;
+  position: relative;
+  min-height: 6px;
+}
+.gc-bar-rect:hover { filter: brightness(1.06); }
+.gc-bar-rect::before {
+  content: attr(data-count);
+  position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+  font-size: 12px; font-weight: 600; color: var(--primary-dark);
+  background: #ffffff;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  /* 顶标签不越过柱列宽（柱最大 72px，给它稍微宽一点但不顶破格子） */
+  max-width: calc(100% + 24px);
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  /* 让柱很矮（如 3%）时气泡不压到下方标签：最低顶在柱底部上方 4px */
+  /* （由 top:-22px + position absolute 相对 .gc-bar-rect 保持在柱顶） */
+}
+.gc-bar-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.gc-bar-range { font-size: 11px; color: var(--text-muted); margin-top: -4px; }
+
+/* 💠 聚焦柱：柱顶"该同学在这里"卡片（两行：身份行 + 说明行）
+   gc-bar 顶部 padding=92px / 左右=18px，保证气泡不冲出父容器，4 条边框线/4 圆角都完整。
+   用户要求：名字完整显示（不省略）+ 字不要太小（主标题 ≥ 14px，副标题 ≥ 12px）。 */
+.gc-bar-focus-tag {
+  position: absolute;
+  /* top: -82px：卡高约 64~70px + 菱形 10px + 2px 缓冲 = 约 82px 足够不压柱顶 */
+  top: -82px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% + 140px);     /* 柱宽约 72px → 加 140px 达到 ~212px 基宽 */
+  max-width: 280px;              /* 允许气泡最大 280px，足够装下 4 字长名 + 学号两位数 + 分数三位数 */
+  min-width: 210px;
+  min-height: 64px;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #1e5a5e;
+  border: 1.5px solid #1e5a5e;
+  border-radius: 12px;
+  padding: 7px 11px 8px 11px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.55;
+  box-shadow: 0 4px 12px rgba(30,90,94,0.18);
+  z-index: 20;
+  pointer-events: none;
+  text-align: left;
+  isolation: isolate;
+  /* 名字完整显示：不截断、整词优先断 */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+}
+.gc-bar-focus-tag .gc-focus-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 8px;
+  /* 允许姓名行在名字太长时把分数挤到右下，姓名段会独占一行换行，分数永远贴着右边 */
+  flex-wrap: wrap;
+}
+.gc-bar-focus-tag .gc-focus-name {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  color: #1e5a5e;
+  flex: 1 1 auto;
+  min-width: 0;
+  /* 关键：取消 ellipsis，名字完整显示——不再"林语…" */
+  white-space: normal;
+  text-overflow: clip;
+  overflow: visible;
+}
+.gc-bar-focus-tag .gc-focus-name b {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  display: inline;
+}
+.gc-bar-focus-tag .gc-focus-score {
+  color: #1e5a5e;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 15px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.gc-bar-focus-tag .gc-focus-sub {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #2f6a6e;
+  font-weight: 600;
+  line-height: 1.6;
+  /* 4 段说明：允许换行，不让"超/到"单独半截在尾；段间 10px 间隔比之前更松透 */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+/* 原来 span+span 的 margin-left 写法会在 flex-wrap 换行后首项多出外边距；flex gap 已取代 */
+.gc-bar-focus-tag .gc-focus-sub span + span { margin-left: 0; }
+.gc-bar-focus-tag::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  /* 用 --fdx 反方向补偿卡片位移 dx：卡被往右拉 +dx 时，菱形往左 -fdx 平移仍指向柱列中心 */
+  transform: translateX(calc(-50% + var(--fdx, 0px)));
+  width: 10px; height: 10px;
+  background: #ffffff;
+  border-right: 1.5px solid #1e5a5e;
+  border-bottom: 1.5px solid #1e5a5e;
+  rotate: 45deg;
+}
+/* 聚焦柱上，柱顶 data-count 气泡（N 人 X%）与 focus-tag 都会占据同一垂直区域，
+   为避免"两个气泡叠在一起、半截字露出框外"的不美观观感，聚焦柱上该数字自动隐藏，
+   班级人数字眼不在这一列丢失——饼图/汇总表/分析卡右侧「同属 X 等级」卡片里都能看到，
+   其余三个非聚焦柱依然正常显示 N 人（X%），全班总计信息仍然一眼可得。 */
+.gc-bar-col--focus .gc-bar-rect::before {
+  content: none;
+}
+
+.gc-bar-col--focus .gc-bar-name {
+  color: #1e5a5e; font-weight: 700;
+  background: rgba(30,90,94,0.06); border-radius: 6px; padding: 1px 6px;
+}
+
+/* ---------- 🧑‍🎓 个人分析卡（柱图下方，聚焦学生后显示） ---------- */
+#gcFocusedStudentPanel {
+  margin-top: 8px;
+}
+.gc-focus-panel {
+  border: 1px solid rgba(30,90,94,0.18);
+  background: linear-gradient(180deg, rgba(30,90,94,0.04), rgba(30,90,94,0.01));
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 10px rgba(30,90,94,0.06);
+}
+.gc-focus-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(30,90,94,0.18);
+}
+.gc-focus-panel__id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gc-focus-panel__id .badge-no {
+  font-weight: 600; color: var(--text-secondary); font-size: 12px;
+  background: rgba(30,90,94,0.06); padding: 2px 7px; border-radius: 6px;
+}
+.gc-focus-panel__id .chip-grade {
+  font-size: 12px; font-weight: 600; color: #fff;
+  padding: 2px 8px; border-radius: 999px;
+}
+.gc-focus-panel__meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.gc-focus-panel__meta b {
+  color: var(--primary-dark);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.gc-focus-panel__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 12px 14px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .gc-focus-panel__body { grid-template-columns: 1fr; }
+}
+.gc-focus-panel h4 {
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  letter-spacing: 0.5px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(30,90,94,0.12);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+/* 各科成绩条：colored bar 横向对比班级均分 */
+.gc-subject-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+.gc-subj {
+  display: grid;
+  grid-template-columns: 60px 1fr 56px;
+  align-items: center;
+  gap: 8px;
+}
+.gc-subj__name {
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gc-subj__name.is-analyze::after {
+  content: '★'; color: var(--accent-orange); margin-left: 2px; font-size: 10px;
+}
+.gc-subj__bar {
+  position: relative;
+  height: 10px;
+  background: rgba(30,90,94,0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.gc-subj__bar .fill {
+  position: absolute; top: 0; left: 0; height: 100%;
+  border-radius: 999px;
+  transition: width .3s ease;
+}
+.gc-subj__bar .avg-mark {
+  position: absolute;
+  top: -2px; bottom: -2px;
+  width: 2px;
+  background: #1e5a5e;
+  box-shadow: 0 0 0 1px #ffffff;
+  z-index: 1;
+}
+.gc-subj__score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.gc-subj__score.delta-pos { color: #1aa26a; }
+.gc-subj__score.delta-neg { color: #A63232; }
+.gc-subj__score small {
+  font-size: 10px;
+  font-weight: 500;
+  display: block;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+/* 位次/档位区：三张小卡 + 差分行 */
+.gc-rank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.gc-rank-card {
+  background: #ffffff;
+  border: 1px solid rgba(30,90,94,0.12);
+  border-radius: 8px;
+  padding: 6px 7px;
+  text-align: center;
+  min-width: 0;
+}
+.gc-rank-card .num {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.gc-rank-card .lbl {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  line-height: 1.2;
+}
+.gc-rank-card.tight .num { color: #A63232; }
+.gc-rank-card.high  .num { color: #1aa26a; }
+.gc-gap-row {
+  margin-top: 8px;
+  padding: 7px 9px;
+  background: #fff8e1;
+  border: 1px dashed #e0a800;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #8a6800;
+  line-height: 1.5;
+}
+.gc-gap-row b { font-weight: 700; color: #7a5d00; }
+.gc-gap-row.pos { background: #eaf7ef; border-color: #1aa26a; color: #116b44; }
+.gc-gap-row.pos b { color: #116b44; }
+
+.gc-empty-focus {
+  padding: 10px 14px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12px;
+  background: rgba(30,90,94,0.03);
+  border: 1px dashed rgba(30,90,94,0.2);
+  border-radius: 10px;
+}
+.gc-empty-focus b { color: var(--primary); font-weight: 600; }
+
+/* 饼图（SVG + 居中人数 + 右侧图例）：不再用绝对定位覆盖，统一为行内自适应栅格 */
+.gc-chart-body[data-pie-body] {
+  height: auto;
+  min-height: 240px;
+  display: grid;
+  /* 关键：左右两列都给 minmax，防止图例 min-content 把饼图列挤成 0。
+     左列：饼最小 160px；右列：图例最小 200px（含 4 行数值文案），空间充足时按比例分配 */
+  grid-template-columns: minmax(180px, 1.15fr) minmax(220px, 1fr);
+  gap: 14px 20px;
+  align-items: center;
+  justify-items: stretch;
+  padding: 10px 6px 10px 6px;
+}
+.gc-chart-body[data-pie-body] .gc-pie-svg-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  justify-self: stretch;
+  aspect-ratio: 1 / 1;
+  max-height: 280px;
+  max-width: 320px;
+  margin: 0 auto;
+}
+.gc-chart-body[data-pie-body] svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gc-pie-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  /* 避免在"SVG 圆环中心"之外的视觉偏移：这里直接按容器中心即可 */
+}
+.gc-pie-center .num { font-size: 24px; font-weight: 800; color: var(--primary-dark); line-height: 1; letter-spacing: 0.3px; }  /* 原 22 → +2，稍粗一点 */
+.gc-pie-center .lbl { font-size: 13.5px; color: var(--text-muted); margin-top: 5px; font-weight: 600; }  /* 原 12 → 13.5，字更清 */
+
+.gc-pie-legend {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px 12px;              /* 原 8/10 → +1，行间距略松，大字不挤 */
+  font-size: 13.5px;          /* 原 12 → 13.5，整体图例 1.5px 放大（用户说"其他稍微加大一点"）*/
+  color: var(--text-primary);
+  padding: 4px 2px;
+  min-width: 0;           /* 允许在栅格里收缩，防止 min-content 撑破卡片 */
+  font-weight: 600;
+}
+.gc-pie-legend .pie-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 9px 14px;
+  padding: 9px 12px;           /* 原 8/10 → 9/12，padding 配套大字 */
+  background: rgba(30,90,94,0.03);
+  border: 1px solid rgba(30,90,94,0.10);
+  border-radius: 11px;
+  min-width: 0;
+  transition: all .2s ease;
+}
+/* 💠 聚焦的图例行：加深边框 + 左侧 2px 高亮条 */
+.gc-pie-legend .pie-legend-row.pie-legend-row--focus {
+  background: rgba(30,90,94,0.08);
+  border-color: #1e5a5e;
+  border-left: 3px solid #1e5a5e;
+  box-shadow: 0 2px 8px rgba(30,90,94,0.08);
+}
+.gc-pie-legend .pie-legend-row .seg-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.gc-pie-legend .pie-legend-row .seg-label .seg-name { font-weight: 800; color: var(--text-primary); font-size: 14px; } /* 原 600+12 继承 → 14px，等级名更显眼 */
+.gc-pie-legend .pie-legend-row .seg-label .seg-range { color: var(--text-secondary); font-size: 12.5px; font-weight: 600; }  /* 原 11 → 12.5 */
+.gc-pie-legend .pie-legend-row .seg-num {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  line-height: 1.3;
+  font-size: 13px;                       /* 原 12 → 13 */
+  padding-left: 4px;
+  font-weight: 600;
+}
+.gc-pie-legend .pie-legend-row .seg-num b {
+  color: var(--text-primary);
+  font-size: 15px;                       /* 原 13 → 15，占比人数这个数字"最常用最显眼" */
+  display: inline-block;
+  margin-right: 6px;
+  font-weight: 800;
+}
+.gc-pie-legend .pie-legend-row .seg-num small {
+  color: var(--text-muted);
+  display: inline-block;
+  max-width: 100%;
+  font-size: 12px;                        /* 继承：图例整体从 12 改 13.5，small 要单独设才不会跟着同步变大 → 原≈12，现在仍 12 但参考比已更优视觉 */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-weight: 500;
+  line-height: 1.35;
+  vertical-align: middle;
+}
+
+@media (max-width: 820px) {
+  .gc-chart-body[data-pie-body] { grid-template-columns: 1fr; }
+  .gc-chart-body[data-pie-body] .gc-pie-svg-wrap { max-height: 220px; max-width: 260px; }
+  .gc-pie-legend { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .gc-pie-legend { grid-template-columns: 1fr; }
+}
+
+
+/* 汇总表 */
+.gc-summary-table-wrap {
+  margin-top: 14px;
+  overflow-x: auto;
+}
+.gc-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #fff;
+}
+.gc-summary-table th, .gc-summary-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-color);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.gc-summary-table th:first-child, .gc-summary-table td:first-child { text-align: left; }
+.gc-summary-table thead th {
+  background: rgba(30,90,94,0.05);
+  color: var(--primary-dark);
+  font-weight: 600;
+  text-align: right;
+  position: sticky; top: 0;
+}
+.gc-summary-table .seg-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+/* 💠 聚焦学生对应的汇总表等级行：高亮背景加深边框 */
+.gc-summary-table tbody tr.gc-seg-row--focus td {
+  background: rgba(30,90,94,0.07);
+  color: #1e5a5e;
+  font-weight: 600;
+}
+.gc-summary-table tbody tr.gc-seg-row--focus td:first-child {
+  border-left: 3px solid #1e5a5e;
+}
+/* 💠 汇总表"聚焦学生个人对照"行 */
+.gc-summary-table tbody tr.gc-summary-focus-row td {
+  background: linear-gradient(90deg, rgba(30,90,94,0.08), rgba(30,90,94,0.02));
+  color: #1e5a5e;
+  font-size: 13px;
+  text-align: left !important;
+}
+.gc-summary-table tbody tr.gc-summary-focus-row b { color: #1e5a5e; }
+.gc-summary-table tfoot td {
+  font-weight: 700; background: rgba(30,90,94,0.03);
+  color: var(--primary-dark);
+}
+.gc-summary-table td.zero-cell { color: var(--text-muted); }
+
+/* -------- 成绩表 -------- */
+.gc-table-card { padding: 16px 20px 22px; margin-top: 18px; }
+.gc-table-head-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+}
+.gc-table-wrap {
+  max-height: 60vh;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+}
+.gc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  background: #fff;
+}
+.gc-table th, .gc-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- 左侧 2 列（学号 / 姓名）左右滚动时"钉"在左边 ---- */
+.gc-table th:first-child, .gc-table td:first-child,
+.gc-table th:nth-child(2), .gc-table td:nth-child(2) {
+  position: sticky; z-index: 2;
+}
+/* 注意：白底 background:#fff 仅加给 tbody 的 td，绝不能覆盖 thead 行的浅绿表头背景！
+   这样所有列头（含学号/姓名 前两列）格式完全一致：同色浅绿背景 */
+.gc-table td:first-child, .gc-table td:nth-child(2) { background: #fff; }
+.gc-table th:first-child, .gc-table td:first-child { left: 0; border-right: 2px solid var(--border-color); }
+.gc-table th:nth-child(2), .gc-table td:nth-child(2) { left: 88px; border-right: 2px solid var(--border-color); }
+
+/* ---- 表头行：所有列头上下滚动时"钉"在顶部 ---- */
+.gc-table thead th {
+  position: sticky; top: 0;
+  background: #e6f0f1;   /* 浅绿底色 → 所有列头（包括前2列）完全统一格式 */
+  color: var(--primary-dark);
+  font-weight: 600;
+  z-index: 3;
+  text-align: right;
+  cursor: default;
+}
+/* 左上角"钉点"（学号/姓名的表头）：交叉双钉，z-index 最高保证始终覆盖在柱体行 + 侧体列之上 */
+.gc-table thead th:first-child,
+.gc-table thead th:nth-child(2) {
+  z-index: 5;
+  /* 显式重写：即使有其他高优先级规则也要保持与其他列头同色浅绿 */
+  background: #e6f0f1 !important;
+}
+
+/* ---- 成绩列气泡：仅给 td 加 position:relative，绝不能给 th 加！
+   （给 th 加 relative 会把 thead th 的 sticky 覆盖，导致后三列表头不固定） */
+.gc-table td.gc-score-col { position: relative; }
+/* th.gc-score-col 本身已是 position: sticky（非 static 已建立定位上下文）→ 气泡仍可正常定位 */
+.gc-table th.gc-score-col .gc-col-bubble {
+  visibility: hidden; opacity: 0;
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  background: #0f2d2f; color: #e9f8fa;
+  padding: 8px 10px; border-radius: 8px;
+  font-size: 12px; line-height: 1.7; font-weight: 400;
+  white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.16); z-index: 10;
+  pointer-events: none; transition: opacity .15s ease;
+}
+/* ---- 列头点击排序：可点击提示 + 箭头标识 ---- */
+.gc-table thead th.gc-col-header {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s ease;
+}
+.gc-table thead th.gc-col-header:hover {
+  background: #d4e3e5 !important;
+}
+.gc-sort-arrow {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  vertical-align: 0;
+  padding: 0 2px;
+  border-radius: 4px;
+  background: rgba(30,90,94,0.08);
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+.gc-sort-arrow--asc::before  { content: "↑"; }
+.gc-sort-arrow--desc::before { content: "↓"; }
+/* 分析列 ★ 位于标题文本末尾，列头文本与 ↑/↓ 箭头相邻不会重叠 */
+/* 统一列头防护：所有 <th class="gc-col-header">（学号/姓名/分数列/排名/等级）
+   一律同色浅绿背景 + sticky top 钉住，不受其他高 specificity 选择器或 inline style 影响 */
+.gc-table thead th.gc-col-header {
+  position: sticky !important;
+  top: 0 !important;
+  background: #e6f0f1 !important;
+  color: var(--primary-dark) !important;
+  font-weight: 600 !important;
+  padding: 8px 12px !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  border-right: 1px solid var(--border-color) !important;
+  font-variant-numeric: tabular-nums;
+  isolation: isolate; /* 建立独立层叠上下文，避免 ::after 与内部元素 z-index 打架 */
+}
+/* 🔥 关键修复：sticky 表头下沿加一条 3px 高的同色遮挡条（用 ::before 避免和 gc-score-col::after 的 ★ 冲突）
+   彻底封住与 tbody 第一行的缝隙，防止向上滚动时上一行数据字"穿透"表头下方渗出来 */
+.gc-table thead th.gc-col-header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: -1px;          /* 盖住右侧 1px border 的缝 */
+  bottom: -3px;         /* 向下超出 th 下沿 3px */
+  height: 4px;          /* 高度略大于 bottom，覆盖 border-bottom + gap */
+  background: #e6f0f1;  /* 与表头浅绿完全同色 */
+  z-index: 10;          /* 高于 td 的 z-index:2，确保挡在数据上方 */
+  pointer-events: none;
+}
+.gc-table th.gc-score-col:hover .gc-col-bubble { visibility: visible; opacity: 1; }
+.gc-table th.gc-score-col.is-analyze::after {
+  content: '★'; color: var(--accent-orange); margin-left: 4px;
+}
+.gc-table td.grade-a { color: #1aa26a; font-weight: 600; }
+.gc-table td.grade-b { color: #1e5a5e; font-weight: 600; }
+.gc-table td.grade-c { color: #e0a800; font-weight: 600; }
+.gc-table td.grade-d { color: #A63232; font-weight: 600; }
+.gc-table td.missing {
+  color: var(--text-muted); background: repeating-linear-gradient(45deg,
+    rgba(237,113,75,0.06), rgba(237,113,75,0.06) 6px, rgba(237,113,75,0.02) 6px, rgba(237,113,75,0.02) 12px);
+}
+.gc-table tbody tr.search-hit { background: rgba(42,166,157,0.12); outline: 2px solid rgba(42,166,157,.55); outline-offset: -2px; }
+.gc-table tbody tr.search-hit-other { background: rgba(42,166,157,0.05); }
+/* 💠 聚焦学生在明细表中的整行高亮（比 search-hit 更重、持久不闪），并在等级列与学号列突出 💠 标记 */
+.gc-table tbody tr.focused-row td {
+  background: rgba(30,90,94,0.10);
+  border-top: 1.5px solid #1e5a5e;
+  border-bottom: 1.5px solid #1e5a5e;
+}
+.gc-table tbody tr.focused-row td:first-child {
+  border-left: 3px solid #1e5a5e;
+}
+.gc-table tbody tr.focused-row td:last-child {
+  border-right: 3px solid #1e5a5e;
+}
+.gc-table tbody tr:hover td { background: rgba(30,90,94,0.035); }
+/* 可编辑单元格聚焦：高亮边框+浅色底，用户一眼看出当前编辑的格子 */
+.gc-table td.gc-editable-cell:focus {
+  outline: 2px solid #2AA69D !important;
+  outline-offset: -2px;
+  background: rgba(42,166,157,0.08) !important;
+  box-shadow: inset 0 0 0 1px rgba(42,166,157,0.25);
+}
+.gc-table td.gc-editable-cell:focus-visible {
+  outline: 2px solid #2AA69D !important;
+  outline-offset: -2px;
+  background: rgba(42,166,157,0.08) !important;
+}
+
+/* -------- 响应式 -------- */
+@media (max-width: 1024px) {
+  .gc-upload-row { grid-template-columns: 1fr; }
+  /* 注意：gc-analysis-grid 变单列（堆叠）的触发点改在下方 @820px，此处不再重复覆盖 */
+  .gc-chart-body { height: 260px; }
+  /* 屏幕<1024px 时，9 格卡片从 3 列收为 2 列，保证每格仍有足够宽度 */
+  .gc-stat-cards-wrap .gc-stat-cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  /* 小屏下 9 格再收为 1 列 */
+  .gc-stat-cards-wrap .gc-stat-cards { grid-template-columns: 1fr; }
+  .gc-threshold-row label + input { margin-right: 8px; }
+  .gc-th-spacer { display: none; }
+}

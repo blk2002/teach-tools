@@ -1,0 +1,895 @@
+/* ========================================
+   座位表生成器 - 专属样式
+   ======================================== */
+
+/* ---------- 最外层：限制最大宽度，大屏居中 ---------- */
+.content-wrapper {
+  max-width: 1400px !important;
+  margin: 0 auto;
+  padding: 28px 32px 40px;
+}
+
+/* ---------- 工具栏 ---------- */
+.sp-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 18px 26px;
+  margin-bottom: 28px;
+}
+.sp-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.sp-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sp-input-num {
+  width: 72px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+/* ---------- 显示号数 toggle 按钮 ---------- */
+.btn-toggle {
+  position: relative;
+  padding-left: 30px;
+  transition: all 0.15s ease;
+  border-color: var(--border-color);
+}
+.btn-toggle .toggle-dot {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ccc;
+  box-shadow: inset 0 0 0 2px #fff;
+  transition: all 0.18s ease;
+}
+.btn-toggle.active {
+  background: linear-gradient(135deg, var(--primary), #4FB3BF);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 2px 6px rgba(45, 122, 126, 0.25);
+}
+.btn-toggle.active .toggle-dot {
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3), inset 0 0 0 2px var(--primary);
+}
+
+/* ---------- 工作区布局：左名单 + 右网格 ---------- */
+.sp-workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr;    /* 名单面板收回到 320，拖拽距离更顺手 */
+  gap: 28px;                             /* 两个面板之间宽松但不夸张 */
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .sp-workspace {
+    grid-template-columns: 1fr;         /* 1100 以下切单列 */
+  }
+}
+
+/* ---------- 名单面板 ---------- */
+.sp-panel {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 120px);
+}
+.sp-panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border-color);
+  margin-bottom: 0;
+}
+/* 标题行：左侧大标题，右侧小徽章 */
+.sp-panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sp-panel-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.3px;
+}
+.sp-total-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--primary-bg);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.7;
+  border: 1px solid var(--primary-light);
+}
+/* 操作按钮行：均匀分配，紧凑不换行 */
+.sp-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+.sp-panel-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 4px;
+  font-size: 12.5px;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* btn 默认 inline-flex，让它能 center 对齐 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* 移动端不挤 */
+@media (max-width: 480px) {
+  .sp-panel-actions { flex-wrap: wrap; }
+  .sp-panel-actions .btn { flex: 1 1 calc(50% - 6px); }
+}
+.sp-student-list {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 200px;
+  max-height: 60vh;
+  padding: 18px;            /* 收回一点内边距 */
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px 10px;           /* 卡片之间 10px */
+  background: var(--bg-body);
+  border-radius: var(--border-radius-sm);
+  margin: 0;
+  /* 当拖拽卡片进入时的高亮 */
+  transition: background 0.15s;
+}
+.sp-student-list.drophint {
+  background: #eef9fa;
+  box-shadow: inset 0 0 0 2px rgba(45, 122, 126, 0.35);
+}
+.sp-student-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 10px 16px;
+}
+.sp-empty-hint {
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 24px 8px;
+  width: 100%;
+}
+
+/* ---------- 学生卡片（通用：名单里 + 座位里） ---------- */
+.student-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;          /* 默认就居中（兜底解决页面上姓名不居中的问题） */
+  text-align: center;
+  gap: 6px;
+  min-width: 70px;
+  padding: 6px 12px;
+  box-sizing: border-box;             /* 防止 padding + width 叠加算错 → 不同浏览器宽度不一致 */
+  background: linear-gradient(180deg, #ffffff, #f5f7fb);
+  border: 1px solid #d0d7de;
+  color: #2b3648;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  box-shadow: 0 1px 2px rgba(44, 62, 80, 0.06), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+.student-card:hover {
+  transform: translateY(-1px);
+  border-color: #8ea7c9;
+  box-shadow: 0 4px 10px rgba(44, 62, 80, 0.12), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  background: linear-gradient(180deg, #ffffff, #eef3f9);
+}
+.student-card:active {
+  cursor: grabbing;
+}
+.student-card.dragging {
+  opacity: 0.35;
+  transform: scale(0.94);
+  box-shadow: none;
+}
+
+/* 号数徽标：清爽蓝灰色小方块，不再橙色渐变，比灰色更"活"一点 */
+.student-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #5b7fae, #3d5a87);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  flex: 0 0 auto;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+}
+.student-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 在列表里的卡片正常换行网格布局 */
+.sp-student-list .student-card {
+  flex: 0 0 auto;
+}
+
+/* ---------- 座位网格区 ---------- */
+.sp-grid-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 26px 28px;          /* 收回到第1轮尺寸，不要四周太透气 */
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(110, 150, 200, 0.08), transparent 60%),
+    linear-gradient(180deg, #fbfcfd, #f4f6f9);
+  border: 1px solid #e6ebf2;
+  border-radius: 10px;
+}
+
+/* 讲台：保留极简白底+描边，但加粗线条+加柔和阴影+顶部细线点缀 */
+.sp-podium {
+  width: 62%;
+  min-width: 320px;
+  padding: 11px 28px;
+  text-align: center;
+  background: #fff;
+  color: #222;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 16px;
+  border: 2px solid #4a5b73;
+  border-top: 3px solid #3d5a87;
+  border-radius: 6px;
+  margin-bottom: 28px;
+  box-shadow:
+    0 2px 6px rgba(61, 90, 135, 0.12),
+    0 1px 0 rgba(255, 255, 255, 1) inset;
+}
+
+/* 网格滚动容器 */
+.sp-grid-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding: 8px 4px 16px;
+}
+
+/* 真正的座位网格：用 grid 布局，每 2 列后加一个过道列 */
+.sp-grid {
+  display: grid;
+  row-gap: 14px;           /* 行间距收回到 14，调整座位距离更顺手 */
+  column-gap: 8px;         /* 列间距收回到 8 */
+  justify-items: center;
+  align-items: center;
+  margin: 0 auto;
+  width: max-content;
+  min-width: 100%;
+}
+
+/* 每一个座位单元格：尺寸 108×64，回到拖拽顺手的大小 */
+.seat-cell {
+  width: 108px;
+  height: 64px;
+  border: 1.5px solid #bbc8d8;
+  border-radius: 6px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
+  position: relative;
+  padding: 3px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 1px 2px rgba(61, 90, 135, 0.06);
+}
+.seat-cell::before { content: ''; display: none; }
+.seat-cell:hover {
+  border-color: #6b83a3;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 3px 8px rgba(61, 90, 135, 0.1);
+}
+
+/* 已入座：顶部一条淡蓝灰色装饰线 + 边框加深；保持白底不填色 */
+.seat-cell.filled {
+  border-color: #6a87ad;
+  background: #fff;
+  box-shadow:
+    0 2px 0 #3d5a87,                       /* 顶部装饰色（不是填充背景，是投影在顶边一条线） */
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 2px 4px rgba(61, 90, 135, 0.1);
+  border-top-color: #3d5a87;               /* 顶边更鲜明 */
+  transform: translateY(-1px);
+}
+.seat-cell.filled::before { display: none; }
+
+/* 拖拽悬停：外框加粗加深，保持白底，不放大不填色 */
+.seat-cell.drag-over {
+  border-color: #c4632c;
+  border-width: 2px;
+  border-style: dashed;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px rgba(196, 99, 44, 0.12),
+    0 2px 6px rgba(196, 99, 44, 0.12);
+  z-index: 2;
+}
+.seat-cell.drag-over::before { display: none; }
+
+/* 选中态：深色实线框，保持白底 */
+.seat-cell.selected {
+  border-color: #2c3e50;
+  border-width: 2px;
+  box-shadow:
+    0 0 0 2px rgba(44, 62, 80, 0.14),
+    0 2px 6px rgba(44, 62, 80, 0.12);
+  background: #fff;
+}
+.seat-cell.selected::before { display: none; }
+
+/* 座位里的学生卡片：
+   - 不再写 width:100%（content-box + padding 会不同浏览器溢出/收缩不一致，才出现"页面浏览时不居中但导出居中"）
+   - 让外层 .seat-cell（flex + justify-content:center）负责"卡片在格子里居中"
+   - 卡片自身 inline-flex + justify-content:center 负责"号数+姓名"在卡片内部居中
+   - 两道保险，100% 对齐
+   - box-sizing:border-box 兜底；max-width:100% 保证不撑破格子
+*/
+.seat-cell .student-card {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px 10px;
+  font-size: 13px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #1a2230;
+  font-weight: 600;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  flex: 0 0 auto;           /* 禁止 flex-shrink 把卡片压缩变歪 */
+  margin: 0 auto;
+}
+.seat-cell .student-number {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #5b7fae, #3d5a87);
+  color: #fff;
+  box-shadow: none;
+  flex: 0 0 auto;
+}
+/* 座位内姓名：不要 ellipsis/overflow-hidden，保证名字就是文字本身宽，
+   不要被限缩导致内部对齐偏移时父级察觉不到 */
+.seat-cell .student-name {
+  display: inline-block;
+  overflow: visible;
+  white-space: nowrap;
+  text-align: center;
+  max-width: 100%;
+}
+
+/* 过道：虚线间隔 */
+.aisle-col {
+  width: 28px;                /* 过道收回 28，拖拽距离更紧凑 */
+  height: 100%;
+  align-self: stretch;
+  background: transparent;
+  position: relative;
+}
+.aisle-col::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    to bottom,
+    #cfd7e3 0 4px,
+    transparent 4px 8px
+  );
+  opacity: 0.9;
+}
+
+/* 提示 */
+.sp-grid-hint {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------- PDF 导出模式：隐藏不需要打印的元素 & 加强外观 ---------- */
+.sp-grid-wrap.pdf-exporting {
+  background: #fff !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 28px 20px 16px !important;
+}
+.sp-grid-wrap.pdf-exporting .sp-grid-hint,
+.sp-grid-wrap.pdf-exporting::before,
+.sp-grid-wrap.pdf-exporting::after { display: none !important; }
+.sp-grid-wrap.pdf-exporting .sp-podium {
+  margin-bottom: 24px;
+  width: 60%;
+  box-shadow: none;
+}
+
+/* ---------- 编辑名单弹窗：工具条 ---------- */
+.names-modal-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 2px 14px;
+  flex-wrap: wrap;
+}
+.names-mode-panel {
+  animation: fadeIn 0.15s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 文本模式 textarea ---------- */
+#namesTextarea {
+  font-family: Consolas, "Courier New", monospace;
+  line-height: 1.8;
+}
+
+/* ---------- 列表模式 ---------- */
+.names-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 6px 6px 6px 2px;
+}
+.names-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: #f7fafb;
+  border: 1px solid #e2edf0;
+  border-radius: 10px;
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.names-row:hover {
+  background: #f0f7f8;
+  border-color: #c8e2e6;
+  box-shadow: 0 1px 4px rgba(45, 122, 126, 0.06);
+}
+.names-row-num {
+  flex: 0 0 auto;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2FA7AD, #228287);
+  color: #fff;
+  font-weight: 700;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(45, 122, 126, 0.25);
+}
+.names-row-input {
+  flex: 1 1 auto;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 7px 10px;
+  font-size: 14px;
+  border-radius: 8px;
+  outline: none;
+  transition: background 0.12s, border-color 0.12s;
+}
+.names-row-input:hover {
+  background: #fff;
+  border-color: #d5e6e9;
+}
+.names-row-input:focus {
+  background: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(45, 122, 126, 0.14);
+}
+.names-row-del {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #a46;
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1;
+  transition: background 0.12s, color 0.12s, transform 0.1s;
+}
+.names-row-del:hover {
+  background: #fde7e7;
+  color: #c0392b;
+  transform: scale(1.05);
+}
+
+/* btn-block（通用，占满一整行的幽灵按钮） */
+.btn-ghost {
+  background: transparent;
+  color: var(--primary-dark);
+  border: 1.5px dashed #c4dadf;
+}
+.btn-ghost:hover {
+  background: #f0f7f8;
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+.btn-block {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .content-wrapper {
+    padding: 22px 18px 32px;
+  }
+  .seat-cell {
+    width: 88px;
+    height: 56px;
+  }
+  .seat-cell .student-card {
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+  .seat-cell .student-number {
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
+  }
+  .aisle-col {
+    width: 22px;
+  }
+  .sp-podium {
+    min-width: 280px;
+    font-size: 17px;
+    letter-spacing: 12px;
+    padding: 11px 24px;
+    margin-bottom: 24px;
+  }
+  .sp-grid-wrap {
+    padding: 28px 22px 24px;
+  }
+  .sp-grid {
+    row-gap: 10px;
+    column-gap: 6px;
+  }
+}
+@media (max-width: 600px) {
+  .content-wrapper {
+    padding: 18px 14px 28px;
+  }
+  .seat-cell {
+    width: 74px;
+    height: 52px;
+  }
+  .seat-cell .student-card {
+    font-size: 11.5px;
+    padding: 3px 4px;
+  }
+  .seat-cell .student-number {
+    min-width: 16px;
+    height: 16px;
+    font-size: 10px;
+    padding: 0 3px;
+  }
+  .aisle-col {
+    width: 20px;
+  }
+  .sp-workspace {
+    grid-template-columns: 1fr;
+  }
+  .names-modal-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sp-podium {
+    min-width: 220px;
+    font-size: 15px;
+    letter-spacing: 8px;
+    padding: 10px 20px;
+    margin-bottom: 20px;
+  }
+  .sp-grid {
+    row-gap: 8px;
+    column-gap: 5px;
+  }
+}
+
+/* ========================================
+   手机端方案 B：Tab 切换座位/名单 + 底部固定操作栏
+   ======================================== */
+
+/* 桌面端：隐藏手机专用元素 */
+.sp-tabs,
+.sp-mobile-actions,
+.sp-toolbar--mobile-settings {
+  display: none;
+}
+
+/* 顶栏标题统一化 */
+.sp-nav-title {
+  margin-left: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sp-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  /* 顶栏：返回按钮药丸化 */
+  .sp-back-btn {
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .sp-nav-title {
+    margin-left: 8px;
+    font-size: 14px;
+  }
+
+  /* 工具栏：只保留行/列/应用 + 设置齿轮 */
+  .sp-toolbar {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+  .sp-toolbar--main {
+    flex: 1;
+    gap: 8px;
+  }
+  .sp-toolbar--main .sp-input-num {
+    width: 54px;
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+  .sp-toolbar--main .sp-label {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .sp-toolbar--main .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .sp-toolbar--desktop {
+    display: none;
+  }
+  .sp-toolbar--mobile-settings {
+    display: flex;
+    position: relative;
+    margin-left: auto;
+  }
+  #mobileMoreBtn {
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  /* 设置下拉菜单 */
+  .sp-mobile-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 140px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    box-shadow: var(--shadow-md);
+    z-index: 1100;
+    overflow: hidden;
+  }
+  .sp-toolbar--mobile-settings.open .sp-mobile-dropdown {
+    display: block;
+  }
+  .sp-mobile-dropdown__item {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    font-size: 13px;
+    color: var(--text-primary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sp-mobile-dropdown__item + .sp-mobile-dropdown__item {
+    border-top: 1px solid var(--border-color);
+  }
+  .sp-mobile-dropdown__item:hover {
+    background: var(--primary-bg);
+  }
+
+  /* Tab 切换条 */
+  .sp-tabs {
+    display: flex;
+    margin-bottom: 14px;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+  }
+  .sp-tab {
+    flex: 1 1 0;
+    padding: 10px 8px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: center;
+  }
+  .sp-tab.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* 工作区：改为 Tab 面板 */
+  .sp-workspace {
+    display: block;
+  }
+  .sp-workspace .sp-panel,
+  .sp-workspace .sp-grid-wrap {
+    display: none;
+  }
+  .sp-workspace[data-active-tab="seats"] .sp-grid-wrap {
+    display: flex;
+  }
+  .sp-workspace[data-active-tab="names"] .sp-panel {
+    display: flex;
+    position: static;
+    max-height: none;
+    min-height: 320px;
+  }
+
+  /* 学生名单面板在手机 tab 内的微调 */
+  .sp-workspace[data-active-tab="names"] .sp-panel-header {
+    padding-bottom: 10px;
+  }
+  .sp-workspace[data-active-tab="names"] .sp-student-list {
+    min-height: 220px;
+    max-height: none;
+  }
+
+  /* 底部固定操作栏 */
+  .sp-mobile-actions {
+    display: flex;
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    gap: 10px;
+    padding: 10px 0 0;
+    margin-top: 14px;
+    background: var(--bg-body);
+    z-index: 100;
+  }
+  .sp-mobile-actions__btn {
+    flex: 1 1 0;
+    padding: 10px 6px;
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .sp-mobile-actions__btn--danger {
+    background: #FAECE7;
+    border-color: #F5C4B3;
+    color: #712B13;
+  }
+  .sp-mobile-actions__btn--primary {
+    background: #E6F1FB;
+    border-color: #B5D4F4;
+    color: #0C447C;
+  }
+  .sp-mobile-actions__btn--success {
+    background: #EAF3DE;
+    border-color: #C0DD97;
+    color: #27500A;
+  }
+
+  /* ---------- 手机端点击分配座位 ---------- */
+  .sp-mobile-assign-hint {
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border-radius: var(--border-radius-sm);
+    background: #E6F1FB;
+    border: 1px solid #B5D4F4;
+    color: #0C447C;
+    font-size: 12px;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  /* 名单区卡片选中态 */
+  .sp-student-list .student-card.selected {
+    background: linear-gradient(180deg, #E6F1FB, #D4E7F7);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.18), 0 2px 6px rgba(3, 105, 161, 0.12);
+    transform: translateY(-1px);
+  }
+
+  /* 空座位可被放置时高亮 */
+  .seat-cell.selected-target {
+    border-color: var(--primary);
+    border-width: 2px;
+    background: rgba(230, 241, 251, 0.5);
+    box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.14);
+  }
+}

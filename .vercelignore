@@ -1,0 +1,13 @@
+# 部署到 Vercel 时排除的内容（纯静态站点，无需构建依赖）
+node_modules
+.git
+.workbuddy
+.superpowers
+test
+docs
+
+# 本地开发/临时的草稿文件
+*_preview*
+_patch_pdf.js
+_tmp_replace_pdf.js
+_pet_preview_grid.png

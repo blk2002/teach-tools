@@ -1,0 +1,286 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>随机点名器 - TeachTools</title>
+  <link rel="stylesheet" href="../../css/style.css?v=42">
+  <link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__inner">
+      <div class="page-loader__spinner" aria-hidden="true"></div>
+      <img class="page-loader__avatar" src="../../assets/avatar.jpg" alt="路宽">
+      <div class="page-loader__name">路宽</div>
+      <div class="page-loader__bio">我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。</div>
+    </div>
+  </div>
+
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏（和首页保持一致） -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <button class="sidebar-toggle" id="sidebarToggle" title="收起/展开侧边栏">◀</button>
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="../../assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item"><span class="contact-icon">🔗</span><span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span></div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback="">💬 提建议 / 联系我</button>
+        <div class="copyright">© 2026 TeachTools<br>Made with ♥ by 你</div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标 -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">☰</button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航 -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="../../index.html" class="btn btn-secondary btn-sm">← 返回工具箱</a>
+          <span style="margin-left: 16px; font-weight: 600; color: var(--text-primary);">🎲 随机点名器</span>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser"></span>
+          <button class="btn-logout" id="pg_logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- 工具栏：模式切换 + 设置 + 历史 -->
+        <div class="card rp-toolbar">
+          <div class="rp-mode-tabs">
+            <button class="rp-mode-tab active" data-mode="single">🎯 单抽</button>
+            <button class="rp-mode-tab" data-mode="multi">👥 多抽</button>
+            <button class="rp-mode-tab" data-mode="group">🧩 分组</button>
+          </div>
+          <div class="rp-toolbar-group rp-mode-options" id="modeOptions">
+            <!-- 单抽：无额外参数 -->
+            <span class="rp-option" data-mode="single">
+              <span class="rp-label">一次抽 1 人，纯随机</span>
+            </span>
+            <!-- 多抽：抽N人 -->
+            <span class="rp-option" data-mode="multi" style="display:none;">
+              <label class="rp-label">抽
+                <input type="number" id="multiCount" min="1" max="999" value="3" class="rp-input-num">
+                人
+              </label>
+              <span class="rp-hint">（不重复）</span>
+            </span>
+            <!-- 分组：分N组 -->
+            <span class="rp-option" data-mode="group" style="display:none;">
+              <label class="rp-label">分成
+                <input type="number" id="groupCount" min="2" max="20" value="4" class="rp-input-num">
+                组
+              </label>
+            </span>
+          </div>
+          <div class="rp-toolbar-group rp-settings">
+            <label class="rp-label">动画
+              <select id="animDuration" class="rp-select">
+                <option value="500">快（0.5s）</option>
+                <option value="800" selected>中（0.8s）</option>
+                <option value="1500">慢（1.5s）</option>
+              </select>
+            </label>
+            <button class="btn btn-sm btn-secondary btn-toggle" id="toggleSoundBtn" title="点中后是否播放提示音" aria-pressed="false">
+              <span class="toggle-dot"></span>🔊 声音
+            </button>
+            <button class="btn btn-sm btn-secondary" id="clearHistoryBtn" title="清空全部历史记录">🗑️ 清空历史</button>
+          </div>
+        </div>
+
+        <!-- 主要工作区：左名单 + 右点名区 -->
+        <div class="rp-workspace">
+
+          <!-- 学生名单区 -->
+          <div class="card rp-panel" id="studentPanel">
+            <div class="card-header rp-panel-header">
+              <div class="rp-panel-title-row">
+                <span class="rp-panel-title">👥 学生名单</span>
+                <span id="namesTotalBadge" class="rp-total-badge">共 0 人</span>
+              </div>
+              <div class="rp-panel-source">
+                <span id="sourceBadge" class="rp-source-badge">📋 本工具名单</span>
+                <button class="btn btn-sm btn-secondary" id="syncFromSeatBtn" title="把座位表里的学生名单复制到本工具，之后即使删座位表也能用">📥 从座位表同步</button>
+              </div>
+              <div class="rp-panel-actions">
+                <button class="btn btn-sm btn-secondary btn-toggle" id="toggleShowNumberBtn" title="在名单卡片上显示学号（1、2、3…）" aria-pressed="false">
+                  <span class="toggle-dot"></span>🔢 号数
+                </button>
+                <button class="btn btn-sm btn-secondary" id="editNamesBtn">✏️ 编辑</button>
+                <button class="btn btn-sm btn-secondary" id="importExcelBtn" title="从 Excel 导入（自动识别姓名列）">📥 导入</button>
+                <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display:none;">
+              </div>
+            </div>
+            <div class="card-body rp-student-list" id="studentList">
+              <div class="rp-empty-hint">点击「编辑」添加学生，或「从座位表同步」</div>
+            </div>
+          </div>
+
+          <!-- 点名区 -->
+          <div class="card rp-pick-area">
+            <!-- 滚动结果区 -->
+            <div class="rp-pick-stage" id="pickStage">
+              <div class="rp-pick-empty" id="pickEmpty">
+                <div class="rp-pick-empty-icon">🎲</div>
+                <p>点击下方「开始点名」按钮</p>
+                <p class="rp-pick-empty-sub">从当前名单中随机抽取</p>
+              </div>
+              <div class="rp-pick-rolling" id="pickRolling" style="display:none;"></div>
+              <div class="rp-pick-result" id="pickResult" style="display:none;"></div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="rp-pick-actions">
+              <button class="btn btn-primary btn-lg" id="startPickBtn">🎲 开始点名</button>
+              <button class="btn btn-danger btn-lg" id="stopPickBtn" style="display:none;">⏹ 立即停止</button>
+            </div>
+
+            <!-- 历史记录 -->
+            <div class="rp-history-wrap">
+              <div class="rp-history-header">
+                <span class="rp-history-title">🕐 历史记录</span>
+                <span id="historyCount" class="rp-history-count">0 条</span>
+              </div>
+              <div class="rp-history-list" id="historyList">
+                <div class="rp-history-empty">还没有点名记录</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- 编辑名单弹窗（复用 seat-planner 名单编辑器结构） -->
+  <div class="modal-overlay" id="namesModal">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-header">
+        <h3>✏️ 编辑学生名单</h3>
+        <button class="modal-close" data-close-names>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="names-modal-toolbar">
+          <div style="color:var(--text-secondary); font-size:13px;">
+            💡 按号数逐个编辑，或切到「文本模式」粘贴整段名单（每行一个姓名）
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-secondary" id="switchNamesModeBtn" type="button">📝 文本模式</button>
+            <button class="btn btn-sm btn-secondary" id="clearAllNamesBtn" type="button">🗑️ 清空全部</button>
+          </div>
+        </div>
+
+        <div id="namesTextMode" class="names-mode-panel" style="display:none;">
+          <textarea id="namesTextarea" placeholder="张三&#10;李四&#10;王五" style="min-height: 260px;"></textarea>
+          <p style="color:var(--text-secondary); font-size:12px; margin-top:6px;">
+            保存后会自动按顺序生成号数。
+          </p>
+        </div>
+
+        <div id="namesListMode" class="names-mode-panel">
+          <div id="namesListContainer" class="names-list"></div>
+          <button type="button" class="btn btn-ghost btn-block" id="addNameRowBtn" style="margin-top:10px;">
+            ➕ 新增一个学生
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span id="namesCountHint" style="color:var(--text-muted); font-size:13px;">共 0 人</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" data-close-names>取消</button>
+          <button class="btn btn-primary" id="saveNamesBtn">保存名单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 反馈弹窗（复用模板结构） -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedbackOptionsView">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+            欢迎提出你的想法和建议！选择一种方式联系我：
+          </p>
+          <div class="feedback-options">
+            <div class="feedback-option" id="feedbackOptionEmail">
+              <div class="feedback-option-icon">📧</div>
+              <div class="feedback-option-text">
+                <h4>发邮件给我</h4>
+                <p>查看我的邮箱地址，直接发邮件</p>
+              </div>
+            </div>
+            <div class="feedback-option" id="feedbackOptionMessage">
+              <div class="feedback-option-icon">✍️</div>
+              <div class="feedback-option-text">
+                <h4>在线留言</h4>
+                <p>填写表单留言，我会尽快查看</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="feedbackEmailView" style="display: none;">
+          <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">
+            你可以通过以下邮箱联系我：
+          </p>
+          <div class="email-display">2875902295@qq.com</div>
+        </div>
+        <div id="feedbackMessageView" style="display: none;">
+          <div class="form-group">
+            <label for="feedbackName">你的称呼（选填）</label>
+            <input type="text" id="feedbackName" placeholder="怎么称呼你？">
+          </div>
+          <div class="form-group">
+            <label for="feedbackEmailInput">你的邮箱（选填，方便我回复）</label>
+            <input type="email" id="feedbackEmailInput" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label for="feedbackMessageText">留言内容 *</label>
+            <textarea id="feedbackMessageText" placeholder="说说你的想法、建议或者遇到的问题..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="submitFeedback">提交留言</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第三方库：Excel 导入 -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- 项目基础脚本 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/supabase.js?v=2026sep01-44"></script>
+  <script src="../../js/auth.js?v=2026sep03-1"></script>
+  <script src="../../js/app.js?v=2026sep01-44"></script>
+  <!-- 工具脚本 -->
+  <script src="script.js?v=2026sep01-44"></script>
+
+  <script src="../../js/page-loader.js?v=1" defer></script>
+</body>
+</html>

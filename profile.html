@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 - TeachTools</title>
+  <link rel="stylesheet" href="/css/style.css?v=42">
+  <style>
+    /* ---------- 个人中心页面专属样式 ---------- */
+    .profile-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .profile-card .card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 表单区 */
+    .profile-form .form-group {
+      margin-bottom: 16px;
+    }
+    .profile-form label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .profile-form .char-count {
+      float: right;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .profile-form textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    /* 保存按钮行 */
+    .profile-save-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    /* 账号信息只读行 */
+    .profile-info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .profile-info-row {
+      display: flex;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 14px;
+    }
+    .profile-info-row:last-child {
+      border-bottom: none;
+    }
+    .profile-info-label {
+      width: 120px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .profile-info-value {
+      color: var(--text-primary);
+      font-weight: 500;
+      word-break: break-all;
+    }
+
+    /* 修改密码区 */
+    .password-form .input-wrap {
+      position: relative;
+    }
+    .password-form .input-wrap input {
+      padding-right: 44px;
+    }
+    .password-form .pw-eye {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 4px;
+    }
+    .password-form .pw-eye:hover {
+      color: var(--primary);
+    }
+    .pw-strength-wrap {
+      margin-top: 6px;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .pw-strength-bar {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      transition: width 0.3s, background 0.3s;
+      background: #e2e8f0;
+    }
+    .pw-strength-wrap--weak .pw-strength-bar { background: #ef4444; width: 33%; }
+    .pw-strength-wrap--medium .pw-strength-bar { background: #f59e0b; width: 66%; }
+    .pw-strength-wrap--strong .pw-strength-bar { background: #10b981; width: 100%; }
+    .pw-strength-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .pw-match-text {
+      font-size: 12px;
+      margin-top: 4px;
+      color: var(--text-muted);
+    }
+    .pw-match-text[data-match="match"] { color: var(--success); }
+    .pw-match-text[data-match="mismatch"] { color: var(--danger); }
+
+    /* select 样式 */
+    .profile-form select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #fff;
+      appearance: auto;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .profile-form select:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(74, 157, 161, 0.15);
+      outline: none;
+    }
+
+    /* 状态 badge（复用 admin 页风格） */
+    .profile-status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .profile-status-badge.pending  { background: #FFF4E5; color: #E8A838; }
+    .profile-status-badge.approved { background: #E8F5EE; color: #3D9970; }
+    .profile-status-badge.rejected { background: #FCE8E8; color: #D64545; }
+
+    @media (max-width: 600px) {
+      .profile-info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .profile-info-label {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__inner">
+      <div class="page-loader__spinner" aria-hidden="true"></div>
+      <img class="page-loader__avatar" src="/assets/avatar.jpg" alt="路宽">
+      <div class="page-loader__name">路宽</div>
+      <div class="page-loader__bio">我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。</div>
+    </div>
+  </div>
+
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏 -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <button class="sidebar-toggle" id="sidebarToggle" title="收起/展开侧边栏">◀</button>
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="/assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item">
+          <span class="contact-icon">🔗</span>
+          <span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span>
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback="">💬 提建议 / 联系我</button>
+        <div class="copyright">© 2026 TeachTools<br>Made with ♥ by 你</div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标 -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">☰</button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航 -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="/index.html" class="btn btn-secondary btn-sm">← 返回工具箱</a>
+          <span style="margin-left: 16px; font-weight: 600; color: var(--text-primary);">👤 个人中心</span>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser">你好，<strong>访客老师</strong></span>
+          <button class="btn-logout" id="pg_logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+        <div class="profile-grid">
+
+          <!-- 卡片 1：个人资料编辑 -->
+          <div class="card profile-card">
+            <div class="card-header">📝 个人资料</div>
+            <div class="card-body">
+              <div class="profile-form" id="profileForm">
+                <div class="form-group">
+                  <label for="pf_nickname">昵称 <span class="char-count"><span id="pf_nickname_count">0</span>/20</span></label>
+                  <input type="text" id="pf_nickname" maxlength="20" placeholder="给自己取个名字吧">
+                </div>
+                <div class="form-group">
+                  <label for="pf_tagline">一句话签名 <span class="char-count"><span id="pf_tagline_count">0</span>/30</span></label>
+                  <input type="text" id="pf_tagline" maxlength="30" placeholder="用一句话介绍自己">
+                </div>
+                <div class="form-group">
+                  <label for="pf_bio">个人简介 <span class="char-count"><span id="pf_bio_count">0</span>/200</span></label>
+                  <textarea id="pf_bio" maxlength="200" placeholder="介绍一下自己，让更多人了解你"></textarea>
+                </div>
+                <div class="profile-save-row">
+                  <button class="btn btn-primary" id="saveProfileBtn">💾 保存资料</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡片 2：教学偏好 -->
+          <div class="card profile-card">
+            <div class="card-header">🎓 教学偏好</div>
+            <div class="card-body">
+              <div class="profile-form" id="teachingForm">
+                <div class="form-group">
+                  <label for="pf_teaching_stage">学段</label>
+                  <select id="pf_teaching_stage">
+                    <option value="">请选择…</option>
+                    <option value="小学">小学</option>
+                    <option value="初中">初中</option>
+                    <option value="高中">高中</option>
+                    <option value="大学">大学</option>
+                    <option value="培训机构">培训机构</option>
+                    <option value="其他">其他</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pf_teaching_subject">学科</label>
+                  <select id="pf_teaching_subject_select">
+                    <option value="">请选择…</option>
+                    <option value="语文">语文</option>
+                    <option value="数学">数学</option>
+                    <option value="英语">英语</option>
+                    <option value="物理">物理</option>
+                    <option value="化学">化学</option>
+                    <option value="生物">生物</option>
+                    <option value="历史">历史</option>
+                    <option value="地理">地理</option>
+                    <option value="政治">政治</option>
+                    <option value="信息技术">信息技术</option>
+                    <option value="音乐">音乐</option>
+                    <option value="美术">美术</option>
+                    <option value="体育">体育</option>
+                    <option value="科学">科学</option>
+                    <option value="道德与法治">道德与法治</option>
+                    <option value="__custom__">其他（自定义）</option>
+                  </select>
+                  <input type="text" id="pf_teaching_subject" maxlength="30" placeholder="输入你的学科" style="display:none; margin-top:8px;">
+                </div>
+                <div class="profile-save-row">
+                  <button class="btn btn-primary" id="saveTeachingBtn">💾 保存偏好</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡片 3：账号信息（只读） -->
+          <div class="card profile-card">
+            <div class="card-header">🔐 账号信息</div>
+            <div class="card-body">
+              <div class="profile-info-list" id="accountInfoList">
+                <div class="profile-info-row">
+                  <span class="profile-info-label">邮箱</span>
+                  <span class="profile-info-value" id="pf_email">-</span>
+                </div>
+                <div class="profile-info-row">
+                  <span class="profile-info-label">注册时间</span>
+                  <span class="profile-info-value" id="pf_created_at">-</span>
+                </div>
+                <div class="profile-info-row">
+                  <span class="profile-info-label">账号状态</span>
+                  <span class="profile-info-value" id="pf_status">-</span>
+                </div>
+                <div class="profile-info-row">
+                  <span class="profile-info-label">角色</span>
+                  <span class="profile-info-value" id="pf_role">-</span>
+                </div>
+                <div class="profile-info-row">
+                  <span class="profile-info-label">教学学段</span>
+                  <span class="profile-info-value" id="pf_teaching_stage_display">-</span>
+                </div>
+                <div class="profile-info-row">
+                  <span class="profile-info-label">教学学科</span>
+                  <span class="profile-info-value" id="pf_teaching_subject_display">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡片 4：修改密码 -->
+          <div class="card profile-card">
+            <div class="card-header">🔑 修改密码</div>
+            <div class="card-body">
+              <div class="profile-form password-form" id="passwordForm">
+                <div class="form-group">
+                  <label for="pf_newPwd">新密码</label>
+                  <div class="input-wrap" style="position:relative;">
+                    <input type="password" id="pf_newPwd" data-role="pw" placeholder="至少 8 位，字母 + 数字/符号组合">
+                    <button type="button" class="pw-eye" data-toggle-for="pf_newPwd" title="显示/隐藏密码">👁</button>
+                  </div>
+                  <div class="pw-strength-wrap" data-strength-for="pf_newPwd">
+                    <div class="pw-strength-bar"><div class="pw-strength-bar__fill" style="height:100%;width:0;transition:width 0.3s,background 0.3s;background:#e2e8f0;border-radius:999px;"></div></div>
+                  </div>
+                  <div class="pw-strength-text"><span class="pw-strength-text__label"></span></div>
+                </div>
+                <div class="form-group">
+                  <label for="pf_newPwd2">确认新密码</label>
+                  <div class="input-wrap" style="position:relative;">
+                    <input type="password" id="pf_newPwd2" data-role="pw2" data-match-for="pf_newPwd" placeholder="再输入一次新密码">
+                    <button type="button" class="pw-eye" data-toggle-for="pf_newPwd2" title="显示/隐藏密码">👁</button>
+                  </div>
+                  <div class="pw-match-text" data-match-for="pf_newPwd2"></div>
+                </div>
+                <div class="profile-save-row">
+                  <button class="btn btn-primary" id="savePasswordBtn">🔑 修改密码</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 反馈弹窗（复用模板结构） -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedbackOptionsView">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+            欢迎提出你的想法和建议！选择一种方式联系我：
+          </p>
+          <div class="feedback-options">
+            <div class="feedback-option" id="feedbackOptionEmail">
+              <div class="feedback-option-icon">📧</div>
+              <div class="feedback-option-text">
+                <h4>发邮件给我</h4>
+                <p>查看我的邮箱地址，直接发邮件</p>
+              </div>
+            </div>
+            <div class="feedback-option" id="feedbackOptionMessage">
+              <div class="feedback-option-icon">✍️</div>
+              <div class="feedback-option-text">
+                <h4>在线留言</h4>
+                <p>填写表单留言，我会尽快查看</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="feedbackEmailView" style="display: none;">
+          <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">
+            你可以通过以下邮箱联系我：
+          </p>
+          <div class="email-display">2875902295@qq.com</div>
+        </div>
+        <div id="feedbackMessageView" style="display: none;">
+          <div class="form-group">
+            <label for="feedbackName">你的称呼（选填）</label>
+            <input type="text" id="feedbackName" placeholder="怎么称呼你？">
+          </div>
+          <div class="form-group">
+            <label for="feedbackEmailInput">你的邮箱（选填，方便我回复）</label>
+            <input type="email" id="feedbackEmailInput" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label for="feedbackMessageText">留言内容 *</label>
+            <textarea id="feedbackMessageText" placeholder="说说你的想法、建议或者遇到的问题..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="submitFeedback">提交留言</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase.js?v=s32fix3"></script>
+  <script src="/js/auth.js?v=2026sep03-1"></script>
+  <script src="/js/app.js?v=s32fix3"></script>
+
+  <script>
+  /* ========================================
+     profile.html - 个人中心页面逻辑
+     ======================================== */
+
+  var _pfUserId = null;
+
+  document.addEventListener('DOMContentLoaded', async function () {
+    if (typeof initFeedbackModalAnyPage === 'function') initFeedbackModalAnyPage();
+
+    // ---------- Auth 门槛：requireLogin（所有已登录用户可访问，不限 approved） ----------
+    var result = await requireLogin();
+    if (!result || !result.ok) {
+      var errCode = (result && result.error && result.error.code) || 'UNKNOWN';
+      var errZh   = (result && result.error && result.error.zh)  || '请先登录后再访问个人中心';
+      ttToast(errZh, (errCode === 'NOT_LOGIN') ? 'info' : 'warn');
+      setTimeout(function () {
+        try {
+          if (typeof jumpToAuth === 'function') {
+            jumpToAuth((errCode === 'NOT_LOGIN') ? 'login' : 'home');
+          } else {
+            location.href = 'login.html?tab=login';
+          }
+        } catch (_) {
+          location.href = 'login.html?tab=login';
+        }
+      }, 1200);
+      return;
+    }
+
+    _pfUserId = result.user && result.user.id;
+
+    // 身份渲染
+    try {
+      renderIdentityByLevel(result.authLevel, result.user, result.profile);
+      lockFeedbackIfNotLoggedIn(result.authLevel);
+    } catch(_) {}
+
+    // 监听会话变化
+    try {
+      if (typeof mountAuthWatch === 'function') {
+        mountAuthWatch(function (st) {
+          try { renderIdentityByLevel(st.authLevel, st.user, st.profile); } catch(_) {}
+          try { lockFeedbackIfNotLoggedIn(st.authLevel); } catch(_) {}
+        });
+      }
+    } catch(_) {}
+
+    // 加载 profile 数据
+    loadProfileData(result.profile);
+
+    // 绑定事件
+    bindProfileEvents();
+  });
+
+  /* ---------- 加载并渲染 profile 数据 ---------- */
+  function loadProfileData(profile) {
+    if (!profile) return;
+    var p = profile;
+
+    // 个人资料
+    setVal('pf_nickname', p.nickname || '');
+    setVal('pf_tagline', p.tagline || '');
+    setVal('pf_bio', p.bio || '');
+    updateCharCount('pf_nickname', 'pf_nickname_count', 20);
+    updateCharCount('pf_tagline', 'pf_tagline_count', 30);
+    updateCharCount('pf_bio', 'pf_bio_count', 200);
+
+    // 教学偏好
+    setVal('pf_teaching_stage', p.teaching_stage || '');
+    // 学科：下拉框 + 自定义
+    var subjectSelect = document.getElementById('pf_teaching_subject_select');
+    var subjectCustom = document.getElementById('pf_teaching_subject');
+    var savedSubject = p.teaching_subject || '';
+    if (subjectSelect && subjectCustom) {
+      var presetValues = [];
+      for (var i = 0; i < subjectSelect.options.length; i++) {
+        var v = subjectSelect.options[i].value;
+        if (v && v !== '__custom__') presetValues.push(v);
+      }
+      if (savedSubject && presetValues.indexOf(savedSubject) >= 0) {
+        subjectSelect.value = savedSubject;
+        subjectCustom.style.display = 'none';
+        subjectCustom.value = '';
+      } else if (savedSubject) {
+        subjectSelect.value = '__custom__';
+        subjectCustom.style.display = '';
+        subjectCustom.value = savedSubject;
+      } else {
+        subjectSelect.value = '';
+        subjectCustom.style.display = 'none';
+        subjectCustom.value = '';
+      }
+    }
+
+    // 账号信息（只读）
+    var emailEl = document.getElementById('pf_email');
+    if (emailEl) emailEl.textContent = p.email || '-';
+
+    var createdAtEl = document.getElementById('pf_created_at');
+    if (createdAtEl) createdAtEl.textContent = formatTime(p.created_at);
+
+    var statusEl = document.getElementById('pf_status');
+    if (statusEl) {
+      var statusMap = { pending: '审核中', approved: '已通过', rejected: '未通过' };
+      var st = p.status || 'pending';
+      statusEl.innerHTML = '<span class="profile-status-badge ' + st + '">' + (statusMap[st] || st) + '</span>';
+    }
+
+    var roleEl = document.getElementById('pf_role');
+    if (roleEl) roleEl.textContent = (p.role === 'admin') ? '管理员' : '普通用户';
+
+    var stageEl = document.getElementById('pf_teaching_stage_display');
+    if (stageEl) stageEl.textContent = p.teaching_stage || '-';
+
+    var subjectEl = document.getElementById('pf_teaching_subject_display');
+    if (subjectEl) subjectEl.textContent = p.teaching_subject || '-';
+  }
+
+  /* ---------- 绑定所有交互事件 ---------- */
+  function bindProfileEvents() {
+    // 字数统计
+    bindCharCount('pf_nickname', 'pf_nickname_count', 20);
+    bindCharCount('pf_tagline', 'pf_tagline_count', 30);
+    bindCharCount('pf_bio', 'pf_bio_count', 200);
+
+    // 学科下拉框：选"其他"时显示自定义输入
+    var subjectSelect = document.getElementById('pf_teaching_subject_select');
+    var subjectCustom = document.getElementById('pf_teaching_subject');
+    if (subjectSelect && subjectCustom) {
+      subjectSelect.addEventListener('change', function () {
+        if (subjectSelect.value === '__custom__') {
+          subjectCustom.style.display = '';
+          subjectCustom.focus();
+        } else {
+          subjectCustom.style.display = 'none';
+          subjectCustom.value = '';
+        }
+      });
+    }
+
+    // 保存资料
+    var saveProfileBtn = document.getElementById('saveProfileBtn');
+    if (saveProfileBtn) {
+      saveProfileBtn.addEventListener('click', function () { saveProfile(); });
+    }
+
+    // 保存教学偏好
+    var saveTeachingBtn = document.getElementById('saveTeachingBtn');
+    if (saveTeachingBtn) {
+      saveTeachingBtn.addEventListener('click', function () { saveTeaching(); });
+    }
+
+    // 修改密码
+    var savePasswordBtn = document.getElementById('savePasswordBtn');
+    if (savePasswordBtn) {
+      savePasswordBtn.addEventListener('click', function () { savePassword(); });
+    }
+  }
+
+  /* ---------- 保存个人资料 ---------- */
+  async function saveProfile() {
+    if (!_pfUserId) { ttToast('用户信息丢失，请重新登录', 'error'); return; }
+    var btn = document.getElementById('saveProfileBtn');
+    setBtnLoading(btn, true);
+    try {
+      var fields = {
+        nickname: getVal('pf_nickname'),
+        tagline: getVal('pf_tagline'),
+        bio: getVal('pf_bio')
+      };
+      var r = await updateProfile(_pfUserId, fields);
+      if (r.ok) {
+        ttToast('个人资料已保存', 'success');
+        setTimeout(function() { location.reload(); }, 800);
+      } else {
+        ttToast((r.error && r.error.zh) || '保存失败，请稍后重试', 'error');
+      }
+    } catch (e) {
+      ttToast('保存出错，请稍后重试', 'error');
+    } finally {
+      setBtnLoading(btn, false);
+    }
+  }
+
+  /* ---------- 保存教学偏好 ---------- */
+  async function saveTeaching() {
+    if (!_pfUserId) { ttToast('用户信息丢失，请重新登录', 'error'); return; }
+    var btn = document.getElementById('saveTeachingBtn');
+    setBtnLoading(btn, true);
+    try {
+      var subjectVal = '';
+      var sel = document.getElementById('pf_teaching_subject_select');
+      var custom = document.getElementById('pf_teaching_subject');
+      if (sel && sel.value === '__custom__' && custom) {
+        subjectVal = custom.value.trim();
+      } else if (sel) {
+        subjectVal = sel.value;
+      }
+      var fields = {
+        teaching_stage: getVal('pf_teaching_stage'),
+        teaching_subject: subjectVal
+      };
+      var r = await updateProfile(_pfUserId, fields);
+      if (r.ok) {
+        ttToast('教学偏好已保存', 'success');
+        setTimeout(function() { location.reload(); }, 800);
+      } else {
+        ttToast((r.error && r.error.zh) || '保存失败，请稍后重试', 'error');
+      }
+    } catch (e) {
+      ttToast('保存出错，请稍后重试', 'error');
+    } finally {
+      setBtnLoading(btn, false);
+    }
+  }
+
+  /* ---------- 修改密码 ---------- */
+  async function savePassword() {
+    var pw  = getVal('pf_newPwd');
+    var pw2 = getVal('pf_newPwd2');
+    if (!pw || !pw2) { ttToast('请输入新密码并确认', 'warn'); return; }
+    if (pw !== pw2) { ttToast('两次密码不一致', 'warn'); return; }
+    if (typeof evalPasswordStrength === 'function') {
+      var s = evalPasswordStrength(pw);
+      if (s.score < 2) { ttToast('密码强度不足，请至少使用 8 位 + 至少 2 种字符组合', 'warn'); return; }
+    }
+    var btn = document.getElementById('savePasswordBtn');
+    setBtnLoading(btn, true);
+    try {
+      var r = await updateUserPassword(pw);
+      if (r.ok) {
+        ttToast('密码已修改成功', 'success');
+        setVal('pf_newPwd', '');
+        setVal('pf_newPwd2', '');
+        var matchEl = document.querySelector('.pw-match-text[data-match-for="pf_newPwd2"]');
+        if (matchEl) { matchEl.textContent = ''; matchEl.removeAttribute('data-match'); }
+        var fillEl = document.querySelector('[data-strength-for="pf_newPwd"] .pw-strength-bar__fill');
+        if (fillEl) { fillEl.style.width = '0'; fillEl.style.background = '#e2e8f0'; }
+        var labelEl = document.querySelector('[data-strength-for="pf_newPwd"] .pw-strength-text__label');
+        if (labelEl) labelEl.textContent = '';
+      } else {
+        ttToast((r.error && r.error.zh) || '密码修改失败，请稍后重试', 'error');
+      }
+    } catch (e) {
+      ttToast('修改密码出错，请稍后重试', 'error');
+    } finally {
+      setBtnLoading(btn, false);
+    }
+  }
+
+  /* ---------- 工具函数 ---------- */
+  function getVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value : '';
+  }
+  function setVal(id, v) {
+    var el = document.getElementById(id);
+    if (el) el.value = v;
+  }
+  function bindCharCount(inputId, countId, max) {
+    var input = document.getElementById(inputId);
+    var count = document.getElementById(countId);
+    if (!input || !count) return;
+    function update() { count.textContent = input.value.length; }
+    input.addEventListener('input', update);
+    update();
+  }
+  function updateCharCount(inputId, countId, max) {
+    var input = document.getElementById(inputId);
+    var count = document.getElementById(countId);
+    if (input && count) count.textContent = input.value.length;
+  }
+  function formatTime(iso) {
+    if (!iso) return '-';
+    try {
+      var d = new Date(iso);
+      var pad = function (n) { return n.toString().padStart(2, '0'); };
+      return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate())
+        + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    } catch (_) { return iso; }
+  }
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  </script>
+
+  <script src="/js/page-loader.js?v=1" defer></script>
+</body>
+</html>

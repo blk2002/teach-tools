@@ -1,0 +1,331 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 / 注册 - TeachTools</title>
+  <link rel="stylesheet" href="/css/style.css?v=42">
+</head>
+<body class="login-page">
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__inner">
+      <div class="page-loader__spinner" aria-hidden="true"></div>
+      <img class="page-loader__avatar" src="/assets/avatar.jpg" alt="路宽">
+      <div class="page-loader__name">路宽</div>
+      <div class="page-loader__bio">我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。</div>
+    </div>
+  </div>
+
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏（locked：本页永远展开，不允许收起） -->
+    <aside class="sidebar" id="sidebar" data-sidebar-mode="locked">
+
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="/assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item">
+          <span class="contact-icon">🔗</span>
+          <span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback="">💬 提建议 / 联系我</button>
+        <div class="copyright">
+          © 2026 TeachTools<br>Made with ♥ by 你
+        </div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标 -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">☰</button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航 -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="/index.html" class="nav-logo" style="color:inherit;text-decoration:none;">🧰 TeachTools</a>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser">访客老师</span>
+          <a href="/profile.html" class="btn-admin" id="pg_profileLink" style="display: none;">👤 个人中心</a>
+          <a href="/admin.html" class="btn-admin" id="pg_adminLink" style="display: none;">⚙️ 用户管理</a>
+          <button class="btn-logout" id="pg_logout">登录 / 注册</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- ← 返回首页 -->
+        <div style="max-width:460px;margin:0 auto;">
+          <a href="/index.html" class="login-back-home">← 返回工具箱首页</a>
+        </div>
+
+        <!-- 登录/注册/忘记密码 认证区（三 Tab 统一渲染） -->
+        <section class="auth-section" id="auth">
+          <div class="auth-card" id="authCard">
+            <h2 class="auth-card-title">欢迎使用 TeachTools 👋</h2>
+            <p class="auth-card-sub">使用 QQ 邮箱注册 / 登录后，即可解锁留言和邮箱联系功能<br><span style="font-size:12px;color:#64748b;">未注册也可使用所有教学工具 ✨</span></p>
+
+            <div class="auth-tabs" role="tablist" aria-label="认证方式切换">
+              <button type="button" class="auth-tab active" role="tab" data-tab="login"  aria-selected="true">🔑 登录</button>
+              <button type="button" class="auth-tab"        role="tab" data-tab="register" aria-selected="false">📝 注册</button>
+              <button type="button" class="auth-tab"        role="tab" data-tab="forgot"   aria-selected="false">🔁 忘记密码</button>
+            </div>
+
+            <!-- ========== 登录面板 ========== -->
+            <div class="auth-panel active" role="tabpanel" data-panel="login" id="panel-login">
+              <form class="auth-form" id="loginForm" novalidate>
+                <div class="form-group">
+                  <label for="loginEmail">QQ 邮箱</label>
+                  <div class="input-wrap input-wrap--email">
+                    <input type="email" id="loginEmail" name="email" autocomplete="username"
+                           placeholder="QQ 号，如 12345678" data-role="qq-email" required>
+                  </div>
+                  <div class="qq-email-hint" data-hint-for="loginEmail"></div>
+                </div>
+                <div class="form-group">
+                  <label for="loginPassword">密码</label>
+                  <div class="input-wrap has-eye">
+                    <input type="password" id="loginPassword" name="password" autocomplete="current-password"
+                           placeholder="请输入密码" required data-role="pw">
+                    <button type="button" class="pw-eye" data-toggle-for="loginPassword" aria-label="切换密码显示" tabindex="0">
+                      <span class="pw-eye__icon">👁️</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="auth-form__footrow">
+                  <a class="auth-link" data-jump-tab="forgot" href="#tab=forgot">忘记密码？</a>
+                </div>
+                <div class="auth-error"   id="loginError"   data-role="form-error"></div>
+                <button type="submit" class="btn btn-primary btn-block auth-submit" id="loginSubmitBtn">
+                  <span class="btn__label">登 录</span>
+                  <span class="btn__loader" aria-hidden="true"></span>
+                </button>
+              </form>
+            </div>
+
+            <!-- ========== 注册面板 ========== -->
+            <div class="auth-panel" role="tabpanel" data-panel="register" id="panel-register">
+              <form class="auth-form" id="registerForm" novalidate>
+                <div class="form-group">
+                  <label for="registerName">姓名 / 昵称</label>
+                  <input type="text" id="registerName" name="name" autocomplete="name"
+                         placeholder="怎么称呼你？（默认取 QQ 号）" maxlength="20">
+                </div>
+                <div class="form-group">
+                  <label for="registerEmail">QQ 邮箱</label>
+                  <div class="input-wrap input-wrap--email">
+                    <input type="email" id="registerEmail" name="email" autocomplete="username"
+                           placeholder="QQ 号，如 12345678" data-role="qq-email" required>
+                  </div>
+                  <div class="qq-email-hint" data-hint-for="registerEmail"></div>
+                </div>
+                <div class="form-group">
+                  <label for="registerPassword">密码</label>
+                  <div class="input-wrap has-eye">
+                    <input type="password" id="registerPassword" name="password" autocomplete="new-password"
+                           placeholder="至少 8 位，字母+数字/符号组合更强" required data-role="pw">
+                    <button type="button" class="pw-eye" data-toggle-for="registerPassword" aria-label="切换密码显示" tabindex="0">
+                      <span class="pw-eye__icon">👁️</span>
+                    </button>
+                  </div>
+                  <div class="pw-strength-wrap" data-strength-for="registerPassword">
+                    <div class="pw-strength-bar"><span class="pw-strength-bar__fill"></span></div>
+                    <div class="pw-strength-text">密码强度：<span class="pw-strength-text__label">未输入</span></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="registerConfirmPassword">确认密码</label>
+                  <div class="input-wrap has-eye">
+                    <input type="password" id="registerConfirmPassword" name="confirm" autocomplete="new-password"
+                           placeholder="再输入一次密码" required data-role="pw2" data-match-for="registerPassword">
+                    <button type="button" class="pw-eye" data-toggle-for="registerConfirmPassword" aria-label="切换密码显示" tabindex="0">
+                      <span class="pw-eye__icon">👁️</span>
+                    </button>
+                  </div>
+                  <div class="pw-match-text" data-match-for="registerConfirmPassword">两次密码需要一致</div>
+                </div>
+                <div class="auth-error"   id="registerError"   data-role="form-error"></div>
+                <div class="auth-success" id="registerSuccess" data-role="form-success" style="display:none;"></div>
+                <button type="submit" class="btn btn-primary btn-block auth-submit" id="registerSubmitBtn">
+                  <span class="btn__label">注 册（默认进入审核中）</span>
+                  <span class="btn__loader" aria-hidden="true"></span>
+                </button>
+                <p class="auth-form__notice">
+                  💡 注册成功后默认「审核中」状态：<b>教学工具随时可用</b>；留言和邮箱联系等<b>审核通过后</b>解锁。
+                </p>
+              </form>
+            </div>
+
+            <!-- ========== 忘记密码面板 ========== -->
+            <div class="auth-panel" role="tabpanel" data-panel="forgot" id="panel-forgot">
+              <form class="auth-form" id="forgotForm" novalidate>
+                <div class="forgot-hero">
+                  <div class="forgot-hero__icon">📧</div>
+                  <div class="forgot-hero__text">
+                    <p style="margin:4px 0 4px 0;font-weight:600;color:#0f172a;">QQ 邮箱找回密码</p>
+                    <p style="margin:0;color:#475569;font-size:13px;">我们会向你的 QQ 邮箱发送一封「重置密码」邮件，点击邮件中的链接即可设置新密码。</p>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="forgotEmail">QQ 邮箱</label>
+                  <div class="input-wrap input-wrap--email">
+                    <input type="email" id="forgotEmail" name="email" autocomplete="username"
+                           placeholder="如 12345678" data-role="qq-email" required>
+                  </div>
+                  <div class="qq-email-hint" data-hint-for="forgotEmail"></div>
+                </div>
+                <div class="auth-error"   id="forgotError"   data-role="form-error"></div>
+                <div class="auth-success" id="forgotSuccess" data-role="form-success" style="display:none;"></div>
+                <button type="submit" class="btn btn-primary btn-block auth-submit" id="forgotSubmitBtn">
+                  <span class="btn__label">📨 发送重置密码邮件</span>
+                  <span class="btn__loader" aria-hidden="true"></span>
+                </button>
+                <p class="auth-form__footrow">
+                  <a class="auth-link" data-jump-tab="login" href="#tab=login">← 返回登录</a>
+                </p>
+              </form>
+            </div>
+
+          </div><!-- /.auth-card -->
+
+        </section>
+
+        <!-- 联系方式（两行：GitHub + 古风欢迎短句） -->
+        <aside class="sidebar-contact" id="pg_sidebar_contact" style="margin:10px auto 0;max-width:460px;padding:14px 20px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;display:flex;flex-direction:column;gap:12px;align-items:center;">
+          <div class="contact-item"><span>🔗</span><a href="#" target="_blank" rel="noopener">我的 GitHub</a></div>
+          <div class="contact-item"><span>🏮</span><span>有朋自远方来，不亦乐乎</span></div>
+        </aside>
+
+      </div><!-- /.content-wrapper -->
+    </main>
+  </div><!-- /.app-container -->
+
+  <!-- 反馈弹窗 -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedbackOptionsView">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+            欢迎提出你的想法和建议！选择一种方式联系我：
+          </p>
+          <div class="feedback-options">
+            <div class="feedback-option" id="feedbackOptionEmail">
+              <div class="feedback-option-icon">📧</div>
+              <div class="feedback-option-text">
+                <h4>发邮件给我</h4>
+                <p>查看我的邮箱地址，直接发邮件</p>
+              </div>
+            </div>
+            <div class="feedback-option" id="feedbackOptionMessage">
+              <div class="feedback-option-icon">✍️</div>
+              <div class="feedback-option-text">
+                <h4>在线留言</h4>
+                <p>填写表单留言，我会尽快查看</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="feedbackEmailView" style="display: none;">
+          <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">
+            你可以通过以下邮箱联系我：
+          </p>
+          <div class="email-display">2875902295@qq.com</div>
+        </div>
+        <div id="feedbackMessageView" style="display: none;">
+          <div class="form-group">
+            <label for="feedbackName">你的称呼（选填）</label>
+            <input type="text" id="feedbackName" placeholder="怎么称呼你？">
+          </div>
+          <div class="form-group">
+            <label for="feedbackEmailInput">你的邮箱（选填，方便我回复）</label>
+            <input type="email" id="feedbackEmailInput" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label for="feedbackMessageText">留言内容 *</label>
+            <textarea id="feedbackMessageText" placeholder="说说你的想法、建议或者遇到的问题..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="submitFeedback">提交留言</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重置密码弹窗（用户点击邮件里的链接，返回 login.html?token=xxx&type=recovery 时弹出） -->
+  <div class="modal-overlay" id="resetPasswordModal" style="display:none;">
+    <div class="modal tt-reset-modal">
+      <div class="modal-header">
+        <h3>🔑 设置新密码</h3>
+        <button class="modal-close" data-modal-close="resetPasswordModal">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="tt-reset-modal__tip" id="resetModalTip">
+          正在验证重置密码链接…
+        </p>
+        <form id="resetPasswordForm" novalidate style="display:none;">
+          <div class="form-group">
+            <label for="resetNewPwd">新密码</label>
+            <div class="input-wrap has-eye">
+              <input type="password" id="resetNewPwd" name="newpwd" autocomplete="new-password"
+                     placeholder="至少 8 位，字母+数字/符号组合" required data-role="pw">
+              <button type="button" class="pw-eye" data-toggle-for="resetNewPwd" aria-label="切换密码显示" tabindex="0">
+                <span class="pw-eye__icon">👁️</span>
+              </button>
+            </div>
+            <div class="pw-strength-wrap" data-strength-for="resetNewPwd">
+              <div class="pw-strength-bar"><span class="pw-strength-bar__fill"></span></div>
+              <div class="pw-strength-text">密码强度：<span class="pw-strength-text__label">未输入</span></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="resetNewPwd2">确认新密码</label>
+            <div class="input-wrap has-eye">
+              <input type="password" id="resetNewPwd2" name="newpwd2" autocomplete="new-password"
+                     placeholder="再输入一次新密码" required data-role="pw2" data-match-for="resetNewPwd">
+              <button type="button" class="pw-eye" data-toggle-for="resetNewPwd2" aria-label="切换密码显示" tabindex="0">
+                <span class="pw-eye__icon">👁️</span>
+              </button>
+            </div>
+            <div class="pw-match-text" data-match-for="resetNewPwd2">两次密码需要一致</div>
+          </div>
+          <div class="auth-error"   id="resetError"   data-role="form-error"></div>
+          <div class="auth-success" id="resetSuccess" data-role="form-success" style="display:none;"></div>
+          <button type="submit" class="btn btn-primary btn-block auth-submit" id="resetSubmitBtn">
+            <span class="btn__label">✅ 更新密码</span>
+            <span class="btn__loader" aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase.js?v=authUI6"></script>
+  <script src="/js/auth.js?v=2026sep03-1"></script>
+  <script src="/js/app.js?v=authUI6"></script>
+
+  <script src="/js/page-loader.js?v=1" defer></script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成绩分析器 - TeachTools</title>
+  <link rel="stylesheet" href="../../css/style.css?v=42">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__inner">
+      <div class="page-loader__spinner" aria-hidden="true"></div>
+      <img class="page-loader__avatar" src="../../assets/avatar.jpg" alt="路宽">
+      <div class="page-loader__name">路宽</div>
+      <div class="page-loader__bio">我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。</div>
+    </div>
+  </div>
+
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏（和座位表页保持一致） -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <!-- 侧边栏收起/展开按钮（放在 sidebar 内部，常驻可见） -->
+      <button class="sidebar-toggle" id="sidebarToggle" title="收起/展开侧边栏">◀</button>
+
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="../../assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item">
+          <span class="contact-icon">🔗</span>
+          <span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback="">💬 提建议 / 联系我</button>
+        <div class="copyright">
+          © 2026 TeachTools<br>Made with ♥ by 你
+        </div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标：sidebar 被响应式 translate 隐藏时，从屏幕最左侧点出 sidebar -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">☰</button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航（与座位表页一致：← 返回工具箱 + 工具名） -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="../../index.html" class="btn btn-secondary btn-sm">← 返回工具箱</a>
+          <span style="margin-left: 16px; font-weight: 600; color: var(--text-primary);">📊 成绩分析器</span>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser"></span>
+          <button class="btn-logout" id="pg_logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- 页面标题 -->
+        <section class="page-header">
+          <h1>📊 成绩分析器</h1>
+          <p class="subtitle">导入学号/姓名/成绩 Excel，立即看到：按号数成绩表 · 最高分/最低分/均分 · 等级柱状图 + 饼图 · 等级人数表 · 可导出 PDF/Excel</p>
+        </section>
+
+        <!-- ① 上传 + 阈值 + 搜索 -->
+        <section class="card gc-upload-card">
+          <div class="gc-upload-row">
+            <div class="gc-upload-box">
+              <div class="gc-upload-title">📥 导入成绩表</div>
+              <div class="gc-upload-sub">支持 .xlsx / .xls / .csv；格式：<b>学号 | 姓名 | …各分栏（至少 1 列成绩）</b>；若包含「总/总分/总成绩」会自动选为分析列。</div>
+              <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="gcPickFileBtn">选择文件</button>
+                <span id="gcImportHint" style="font-size:12px;color:var(--text-muted);">📄 未导入文件</span>
+                <input type="file" id="gcFileInput" accept=".xls,.xlsx,.csv" style="display:none;">
+                <button class="btn btn-secondary" id="gcDemoBtn" title="载入示例数据直接看效果">🔬 加载示例</button>
+              </div>
+            </div>
+            <div class="gc-search-box">
+              <div class="gc-upload-title">🔍 查找学生</div>
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="gcSearchInput" placeholder="输入学号或姓名，回车查找…" style="flex:1;padding:8px 10px;border:1px solid var(--border-color);border-radius:8px;font-size:13px;">
+                <button class="btn btn-secondary" id="gcSearchNext">查找</button>
+              </div>
+              <div id="gcSearchTip" style="font-size:12px;color:var(--text-muted);margin-top:6px;">输入全名或学号查找；回车 = 查找并聚焦。清空输入即可取消聚焦。</div>
+            </div>
+          </div>
+
+          <div class="gc-th-row-wrap">
+            <div class="gc-th-title">🎚️ 等级阈值（点箭头调分 / 直接改名字 → 柱图 / 饼图 / 等级表实时重算）</div>
+            <div class="gc-threshold-row">
+              <!-- 阈值条目由 JS 动态生成（默认 3 条：优/良/中，可随时添加、改名、删除） -->
+              <div id="gcThresholdList"></div>
+              <button class="btn btn-sm btn-secondary" id="gcAddThresholdBtn" title="新增一条等级线">＋ 添加等级</button>
+              <span class="gc-th-spacer"></span>
+              <label><select id="gcAnalyzeCol" style="padding:5px 8px;border:1px solid var(--border-color);border-radius:6px;font-size:13px;"><option value="成绩" selected="">成绩 (★当前分析列)</option></select> <span style="font-size:12px;color:var(--text-muted);margin-left:4px;">本次分析列</span></label>
+              <button class="btn btn-sm btn-secondary" id="gcResetTh" style="margin-left:auto;">↺ 重置阈值 (默认 3 档)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ② 9 项指标卡 + ③ 3 图 + 分析汇总表（统一 2x2 栅格：左上9格 / 右上柱图 / 左下饼图 / 右下汇总表） -->
+        <section class="gc-analysis-grid">
+
+          <!-- 2×2 第 1 行左：9 项指标卡（包裹为卡片以统一外观） -->
+          <div class="card gc-chart-card gc-stat-cards-wrap">
+            <div class="gc-chart-title">🎯 核心指标概览 <span class="gc-chart-sub">（9 项关键统计）</span></div>
+            <section class="gc-stat-cards" id="gcStatCards">
+    <div class="gc-stat ">
+      <div class="lbl">总人数</div>
+      <div class="val">49</div>
+      <div class="sub">实考 49 · 缺考 0</div>
+    </div>
+    <div class="gc-stat ">
+      <div class="lbl">实考人数</div>
+      <div class="val">49</div>
+      <div class="sub">占比 100.0%</div>
+    </div>
+    <div class="gc-stat ">
+      <div class="lbl">缺考人数</div>
+      <div class="val">0</div>
+      <div class="sub">缺考率 0.0%</div>
+    </div>
+    <div class="gc-stat type-hi">
+      <div class="lbl">最高分</div>
+      <div class="val">99</div>
+      <div class="sub">（来自「成绩」列）</div>
+    </div>
+    <div class="gc-stat type-lo">
+      <div class="lbl">最低分</div>
+      <div class="val">12</div>
+      <div class="sub">&nbsp;</div>
+    </div>
+    <div class="gc-stat type-ex">
+      <div class="lbl">平均分</div>
+      <div class="val">66.8</div>
+      <div class="sub">&nbsp;</div>
+    </div>
+    <div class="gc-stat ">
+      <div class="lbl">中位数</div>
+      <div class="val">67.0</div>
+      <div class="sub">按分数居中位</div>
+    </div>
+    <div class="gc-stat ">
+      <div class="lbl">标准差</div>
+      <div class="val">24.12</div>
+      <div class="sub">离散程度（越小越集中）</div>
+    </div>
+    <div class="gc-stat type-ex">
+      <div class="lbl">及格率</div>
+      <div class="val">63.3%</div>
+      <div class="sub">(≥60) · 优秀 0.0% · 优良 0.0%</div>
+    </div></section>
+          </div>
+
+          <!-- 2×2 第 1 行右：等级分布柱状图 -->
+          <div class="card gc-chart-card">
+            <div class="gc-chart-title">📊 等级分布柱状图 <span class="gc-chart-sub">（各等级人数）</span></div>
+            <div class="gc-chart-body" id="gcBarWrap"></div>
+            <!-- 聚焦学生后：该同学的个人分数分析 + 班级位次 -->
+            <div id="gcFocusedStudentPanel"></div>
+          </div>
+
+          <!-- 2×2 第 2 行左：等级占比饼图 -->
+          <div class="card gc-chart-card">
+            <div class="gc-chart-title">🥧 等级占比饼图 <span class="gc-chart-sub">（按等级 A/B/C/D）</span></div>
+            <div class="gc-chart-body" id="gcPieWrap" data-pie-body="">
+    <div class="gc-pie-svg-wrap">
+      <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <path d="M 100 100 L 37.816648245673505 156.47327478195064 A 84 84 0 1 0 100 16 Z" fill="#e0a800" opacity=".94"></path>
+            <path d="M 100 100 L 61.5055441520836 134.9596462935885 A 52 52 0 1 0 100 48 Z" fill="#ffffff"></path><path d="M 100 100 L 99.99999999999999 16 A 84 84 0 0 0 37.816648245673505 156.47327478195064 Z" fill="#A63232" opacity=".94"></path>
+            <path d="M 100 100 L 99.99999999999999 48 A 52 52 0 0 0 61.5055441520836 134.9596462935885 Z" fill="#ffffff"></path>
+        <circle cx="100" cy="100" r="52" fill="#ffffff"></circle>
+      </svg>
+      <div class="gc-pie-center">
+        <div class="num">49</div>
+        <div class="lbl">有分总人数</div>
+      </div>
+    </div>
+    <div class="gc-pie-legend"><div class="pie-legend-row">
+      <div class="seg-label">
+        <i class="gc-seg-dot gc-seg-a"></i>
+        <span class="seg-name">优</span>
+        <span class="seg-range">≥162</span>
+      </div>
+      <div class="seg-num">
+        <b>0</b><small>占比 0.0% · 参考 0.0%</small>
+      </div>
+    </div><div class="pie-legend-row">
+      <div class="seg-label">
+        <i class="gc-seg-dot gc-seg-b"></i>
+        <span class="seg-name">良</span>
+        <span class="seg-range">161~161</span>
+      </div>
+      <div class="seg-num">
+        <b>0</b><small>占比 0.0% · 参考 0.0%</small>
+      </div>
+    </div><div class="pie-legend-row">
+      <div class="seg-label">
+        <i class="gc-seg-dot gc-seg-c"></i>
+        <span class="seg-name">中</span>
+        <span class="seg-range">60~160</span>
+      </div>
+      <div class="seg-num">
+        <b>31</b><small>占比 63.3% · 参考 63.3%</small>
+      </div>
+    </div><div class="pie-legend-row">
+      <div class="seg-label">
+        <i class="gc-seg-dot gc-seg-d"></i>
+        <span class="seg-name">不及格</span>
+        <span class="seg-range">&lt;60</span>
+      </div>
+      <div class="seg-num">
+        <b>18</b><small>占比 36.7% · 参考 36.7%</small>
+      </div>
+    </div></div>
+  </div>
+          </div>
+
+          <!-- 2×2 第 2 行右：等级汇总表 -->
+          <div class="card gc-chart-card gc-summary-card">
+            <div class="gc-chart-title">📋 等级汇总表</div>
+            <div class="gc-summary-table-wrap" id="gcSummaryTableWrap">
+    <table class="gc-summary-table">
+      <thead><tr>
+        <th>等级（区间）</th><th>人数</th><th>占比（总人数）</th><th>占比（参考）</th>
+      </tr></thead>
+      <tbody><tr>
+      <td><span class="seg-chip"><i class="gc-seg-dot gc-seg-a"></i>优 ≥162分</span></td>
+      <td class="zero-cell">0</td>
+      <td class="zero-cell">0.0%</td>
+      <td class="zero-cell">0.0%</td>
+    </tr><tr>
+      <td><span class="seg-chip"><i class="gc-seg-dot gc-seg-b"></i>良 161~161分</span></td>
+      <td class="zero-cell">0</td>
+      <td class="zero-cell">0.0%</td>
+      <td class="zero-cell">0.0%</td>
+    </tr><tr>
+      <td><span class="seg-chip"><i class="gc-seg-dot gc-seg-c"></i>中 60~160分</span></td>
+      <td class="">31</td>
+      <td class="">63.3%</td>
+      <td class="">63.3%</td>
+    </tr><tr>
+      <td><span class="seg-chip"><i class="gc-seg-dot gc-seg-d"></i>不及格 &lt;60分</span></td>
+      <td class="">18</td>
+      <td class="">36.7%</td>
+      <td class="">36.7%</td>
+    </tr></tbody>
+      <tfoot><tr>
+    <td>合计 / 参考</td>
+    <td>49</td>
+    <td>100.0%</td>
+    <td>100.0%</td>
+  </tr></tfoot>
+    </table>
+    <div style="margin-top:10px;padding:10px 12px;background:rgba(30,90,94,0.04);border-radius:8px;font-size:12px;color:var(--text-secondary);">
+      <b>及格率</b>：63.3%（≥60）&nbsp;·&nbsp;
+      <b>优良率</b>：0.0%（≥161）&nbsp;·&nbsp;
+      <b>优秀率</b>：0.0%（≥162）
+    </div></div>
+          </div>
+
+        </section>
+
+        <!-- ④ 按号数的成绩表（展示所有列 + 列 hover 气泡） -->
+        <section class="card gc-table-card">
+          <div class="gc-table-head-row">
+            <div>
+              <h3 style="margin:0;font-size:15px;">📑 成绩明细（按号数升序）</h3>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px;" id="gcTableMeta">
+    共 <b>49</b> 人 · 分数列 <b>1</b> 个：<b style="color:var(--accent-orange)">成绩★</b>
+    <span style="color:var(--text-muted);margin-left:10px;">数据源：304名单成绩.xls</span>
+    
+  </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" id="gcExportPdf">📄 导出 PDF</button>
+            </div>
+          </div>
+          <div class="gc-table-wrap" id="gcTableWrap">
+    <table class="gc-table"><thead><tr>
+    <th class="gc-col-header" style="min-width:88px;text-align:center;">学号</th>
+    <th class="gc-col-header" style="min-width:110px;text-align:left;">姓名</th>
+    
+    <th class="gc-col-header gc-score-col is-analyze" title="本次分析列：用于图表与统计">
+      成绩<div class="gc-col-bubble">
+      最高：<b>99</b> · 最低：<b>12</b><br>
+      均分：<b>66.8</b> · 实考 <b>49</b> / 缺考 <b>0</b>
+    </div>
+    </th>
+    <th class="gc-col-header" style="text-align:right;">排名</th><th class="gc-col-header" style="text-align:center;">等级</th>
+  </tr></thead><tbody><tr data-idx="0" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">1</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生01</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">66</td>
+      <td style="text-align:right;color:var(--text-secondary);">26</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="1" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">2</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生03</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">78</td>
+      <td style="text-align:right;color:var(--text-secondary);">18</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="2" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">3</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">小明</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">44</td>
+      <td style="text-align:right;color:var(--text-secondary);">37</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="3" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">4</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生07</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">55</td>
+      <td style="text-align:right;color:var(--text-secondary);">33</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="4" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">5</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生09</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">22</td>
+      <td style="text-align:right;color:var(--text-secondary);">48</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="5" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">6</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生11</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">88</td>
+      <td style="text-align:right;color:var(--text-secondary);">14</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="6" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">7</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生13</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">99</td>
+      <td style="text-align:right;color:var(--text-secondary);">1</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="7" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">8</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生15</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">66</td>
+      <td style="text-align:right;color:var(--text-secondary);">26</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="8" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">9</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生17</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">44</td>
+      <td style="text-align:right;color:var(--text-secondary);">37</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="9" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">10</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生19</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">33</td>
+      <td style="text-align:right;color:var(--text-secondary);">46</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="10" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">11</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生21</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">44</td>
+      <td style="text-align:right;color:var(--text-secondary);">37</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="11" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">12</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生23</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">66</td>
+      <td style="text-align:right;color:var(--text-secondary);">26</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="12" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">13</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生25</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">12</td>
+      <td style="text-align:right;color:var(--text-secondary);">49</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="13" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">14</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生27</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">34</td>
+      <td style="text-align:right;color:var(--text-secondary);">43</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="14" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">15</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生29</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">67</td>
+      <td style="text-align:right;color:var(--text-secondary);">24</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="15" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">16</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生31</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">89</td>
+      <td style="text-align:right;color:var(--text-secondary);">13</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="16" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">17</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生33</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">98</td>
+      <td style="text-align:right;color:var(--text-secondary);">3</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="17" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">18</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生35</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">65</td>
+      <td style="text-align:right;color:var(--text-secondary);">31</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="18" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">19</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生37</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">35</td>
+      <td style="text-align:right;color:var(--text-secondary);">42</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="19" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">20</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生39</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">78</td>
+      <td style="text-align:right;color:var(--text-secondary);">18</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="20" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">21</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生41</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">91</td>
+      <td style="text-align:right;color:var(--text-secondary);">11</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="21" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">22</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生43</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">69</td>
+      <td style="text-align:right;color:var(--text-secondary);">23</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="22" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">23</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生45</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">79</td>
+      <td style="text-align:right;color:var(--text-secondary);">17</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="23" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">24</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生47</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">45</td>
+      <td style="text-align:right;color:var(--text-secondary);">35</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="24" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">25</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生49</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">34</td>
+      <td style="text-align:right;color:var(--text-secondary);">43</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="25" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">26</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生02</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">44</td>
+      <td style="text-align:right;color:var(--text-secondary);">37</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="26" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">27</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生04</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">66</td>
+      <td style="text-align:right;color:var(--text-secondary);">26</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="27" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">28</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生06</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">88</td>
+      <td style="text-align:right;color:var(--text-secondary);">14</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="28" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">29</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生08</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">98</td>
+      <td style="text-align:right;color:var(--text-secondary);">3</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="29" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">30</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生10</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">77</td>
+      <td style="text-align:right;color:var(--text-secondary);">20</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="30" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">31</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生12</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">91</td>
+      <td style="text-align:right;color:var(--text-secondary);">11</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="31" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">32</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生14</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">92</td>
+      <td style="text-align:right;color:var(--text-secondary);">10</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="32" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">33</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生16</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">93</td>
+      <td style="text-align:right;color:var(--text-secondary);">9</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="33" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">34</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生18</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">94</td>
+      <td style="text-align:right;color:var(--text-secondary);">8</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="34" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">35</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生20</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">95</td>
+      <td style="text-align:right;color:var(--text-secondary);">7</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="35" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">36</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生22</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">96</td>
+      <td style="text-align:right;color:var(--text-secondary);">6</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="36" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">37</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生24</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">98</td>
+      <td style="text-align:right;color:var(--text-secondary);">3</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="37" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">38</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生26</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">99</td>
+      <td style="text-align:right;color:var(--text-secondary);">1</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="38" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">39</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生28</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">88</td>
+      <td style="text-align:right;color:var(--text-secondary);">14</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="39" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">40</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生30</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">77</td>
+      <td style="text-align:right;color:var(--text-secondary);">20</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="40" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">41</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生32</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">55</td>
+      <td style="text-align:right;color:var(--text-secondary);">33</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="41" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">42</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生34</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">33</td>
+      <td style="text-align:right;color:var(--text-secondary);">46</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="42" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">43</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生36</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">77</td>
+      <td style="text-align:right;color:var(--text-secondary);">20</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="43" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">44</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生38</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">66</td>
+      <td style="text-align:right;color:var(--text-secondary);">26</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="44" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">45</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生40</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">44</td>
+      <td style="text-align:right;color:var(--text-secondary);">37</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="45" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">46</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生42</td>
+      <td class="gc-score-col grade-c gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">67</td>
+      <td style="text-align:right;color:var(--text-secondary);">24</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-c">中</span></td>
+    </tr><tr data-idx="46" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">47</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生44</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">56</td>
+      <td style="text-align:right;color:var(--text-secondary);">32</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="47" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">48</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生46</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">45</td>
+      <td style="text-align:right;color:var(--text-secondary);">35</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr><tr data-idx="48" class="">
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="no" style="text-align:center;color:var(--primary-dark);font-weight:600;" title="直接输入可修改学号，回车保存，Esc取消">49</td>
+      <td class="gc-editable-cell" tabindex="0" spellcheck="false" data-field="name" style="text-align:left;" title="直接输入可修改姓名，回车保存，Esc取消">学生48</td>
+      <td class="gc-score-col grade-d gc-editable-cell" tabindex="0" spellcheck="false" data-field="score" data-col="成绩" title="双击或直接输入可修改分数，回车保存，Esc取消">34</td>
+      <td style="text-align:right;color:var(--text-secondary);">43</td>
+      <td style="text-align:center;font-weight:600;"><span class="grade-d">不及格</span></td>
+    </tr></tbody></table></div>
+        </section>
+
+      </div><!-- /.content-wrapper -->
+    </main>
+  </div><!-- /.app-container -->
+
+  <!-- 反馈 Modal（复用首页样式） -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header"><h3>💬 反馈</h3><button class="modal-close">×</button></div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary);">遇到问题或想提需求？直接联系开发者，感谢你的反馈 🙌</p>
+        <p>邮箱：<code>2875902295@qq.com</code></p>
+      </div>
+      <div class="modal-footer"><button class="btn btn-primary" data-close-feedback="">知道了</button></div>
+    </div>
+  </div>
+
+  <!-- 通用对话框（alert / confirm / prompt） -->
+  <div class="modal-overlay" id="gcDialogModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header"><h3 id="gcDialogTitle">提示</h3><button class="modal-close" data-close-gc-dialog="">×</button></div>
+      <div class="modal-body">
+        <div id="gcDialogMsg" style="font-size:13px;line-height:1.6;color:var(--text-primary);white-space:pre-wrap;"></div>
+        <div id="gcDialogPromptWrap" style="margin-top:12px;display:none;">
+          <input type="text" id="gcDialogPromptInput" placeholder="" style="width:100%;padding:8px 10px;border:1px solid var(--border-color);border-radius:8px;font-size:14px;">
+          <div id="gcDialogPromptErr" style="color:#A63232;font-size:12px;margin-top:6px;min-height:16px;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="gcDialogCancel" data-close-gc-dialog="">取消</button>
+        <button class="btn btn-primary" id="gcDialogOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CDN 库 -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Supabase SDK（保留链路） -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/supabase.js?v=2026sep01-46"></script>
+  <script src="../../js/auth.js?v=2026sep03-1"></script>
+  <script src="../../js/app.js?v=2026sep01-46"></script>
+  <script src="script.js?v=2026sep01-46"></script>
+
+
+
+  <script src="../../js/page-loader.js?v=1" defer></script>
+</body></html>
+

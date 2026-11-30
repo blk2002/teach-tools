@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课件生成器 - TeachTools</title>
+  <link rel="stylesheet" href="../../css/style.css?v=42">
+  <link rel="stylesheet" href="style.css?v=13">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏（和首页保持一致） -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <!-- 侧边栏收起/展开按钮（放在 sidebar 内部，常驻可见，不依赖 top-nav） -->
+      <button class="sidebar-toggle" id="sidebarToggle" title="收起/展开侧边栏">
+        ◀
+      </button>
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="../../assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item">
+          <span class="contact-icon">🔗</span>
+          <span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback>
+          💬 提建议 / 联系我
+        </button>
+        <div class="copyright">
+          © 2026 TeachTools<br>Made with ♥ by 你
+        </div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标：sidebar 被响应式 translate 隐藏时，从屏幕最左侧点出 sidebar -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">
+      ☰
+    </button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航 -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="../../index.html" class="btn btn-secondary btn-sm">← 返回工具箱</a>
+          <span style="margin-left: 16px; font-weight: 600; color: var(--text-primary);">📊 课件生成器</span>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser"></span>
+          <button class="btn-logout" id="pg_logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- 演示提示条（演示态才显示） -->
+        <div class="cw-demo-bar" id="cwDemoBar" hidden>
+          <span>👀 这是演示课件「Python 循环」· 用自己的课题点右上角「看个演示」重新加载，或「新建课件」开始生成</span>
+          <button class="btn btn-secondary btn-sm" id="cwExitDemoBtn">关闭演示</button>
+        </div>
+
+        <!-- 视图切换 + 课件专属操作 -->
+        <div class="cw-toolbar">
+          <span class="title">视图</span>
+          <div class="cw-seg" id="cwViewSeg">
+            <button data-view="single" class="active">单页预览</button>
+            <button data-view="grid">缩略图流</button>
+            <button data-view="full">全屏放映</button>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted)" id="cwTotalInfo"></span>
+          <div class="cw-toolbar-acts">
+            <button class="btn btn-primary btn-sm" id="cwNewBtn">✨ 新建课件</button>
+            <button class="btn btn-secondary btn-sm" id="cwDemoBtn">👀 看个演示</button>
+            <button class="btn btn-secondary btn-sm" id="cwThemeBtn">🎨 主题</button>
+            <button class="btn btn-secondary btn-sm" id="cwExportBtn">⬇ 导出 PPTX</button>
+          </div>
+        </div>
+
+        <!-- 单页 / 三栏工作区 -->
+        <div class="cw-workspace" id="cwWorkspace">
+          <!-- 左：缩略图侧栏（列表 + 底部概览/操作） -->
+          <aside class="cw-thumbs" id="cwThumbs">
+            <div class="cw-thumbs-list" id="cwThumbsList"></div>
+            <div class="cw-thumbs-foot" id="cwThumbsFoot"></div>
+          </aside>
+          <!-- 中：预览 + 翻页 -->
+          <section class="cw-preview" id="cwPreview">
+            <div class="cw-stage-wrap">
+              <div class="cw-stage" id="cwStage"></div>
+            </div>
+            <div class="cw-pager" id="cwPager"></div>
+          </section>
+          <!-- 右：编辑面板 -->
+          <aside class="cw-editor" id="cwEditor"></aside>
+        </div>
+
+        <!-- 缩略图流视图（独立全屏模式） -->
+        <div class="cw-grid-view" id="cwGridView" hidden>
+          <div class="cw-grid-head">
+            <span id="cwGridInfo"></span>
+            <button class="btn btn-secondary btn-sm" id="cwGridBack">← 返回编辑</button>
+          </div>
+          <div class="cw-grid" id="cwGrid"></div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- AI 设置子模态 -->
+  <div class="modal-overlay" id="cwAiCfgModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <h3>⚙ AI 设置</h3>
+        <button class="modal-close" id="cwAiCfgClose">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="cw-gen-form">
+          <div class="cw-gen-row">
+            <label>AI 来源</label>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <label id="cwAiModePlatformLabel" style="flex: 1; min-width: 140px; padding: 10px 12px; border: 1px solid var(--border-color, #ddd); border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                <input type="radio" name="cwAiMode" value="platform" id="cwAiModePlatform" style="margin: 0;">
+                <span style="line-height: 1.4;">
+                  <div style="font-weight: 600; font-size: 14px;">平台默认 AI</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);">已配置，无需密钥</div>
+                </span>
+              </label>
+              <label id="cwAiModeCustomLabel" style="flex: 1; min-width: 140px; padding: 10px 12px; border: 1px solid var(--border-color, #ddd); border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                <input type="radio" name="cwAiMode" value="custom" id="cwAiModeCustom" style="margin: 0;">
+                <span style="line-height: 1.4;">
+                  <div style="font-weight: 600; font-size: 14px;">高级：使用自己的 Key</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);">自定义服务商</div>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 平台默认 AI 状态 -->
+          <div id="cwAiPlatformInfo" style="display: none;">
+            <div style="padding: 12px 14px; background: var(--color-background-secondary, #f6f6f6); border-radius: 8px; border: 1px solid var(--border-color, #ddd); margin-bottom: 10px;">
+              <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">
+                <span id="cwAiPlatformStatusIcon">✅</span>
+                <span id="cwAiPlatformStatusText" style="margin-left: 4px;">平台 AI 可用</span>
+              </div>
+              <div style="font-size: 13px; color: var(--text-secondary);">
+                模型：<code id="cwAiPlatformModel">glm-4.7-flash</code>
+                <span id="cwAiPlatformWarning" style="display: none; color: #993C1D; margin-left: 10px;">（未在代码里配置密钥，暂不可用）</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 自定义 AI 配置区 -->
+          <div id="cwAiCustomConfigArea">
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">
+              仅当你拥有自己的 OpenAI / 智谱 / DeepSeek 等 API Key 时才使用此模式。
+              <strong style="color: #993C1D;">请勿把平台统一密钥填在这里</strong>，否则会在本机浏览器中留下可被他人复制的记录。
+            </p>
+            <div class="cw-gen-row">
+              <label>接口地址（Base URL）</label>
+              <input type="text" id="cwAiCfgBaseUrl" placeholder="https://api.openai.com/v1">
+            </div>
+            <div class="cw-gen-row">
+              <label>API 密钥</label>
+              <input type="password" id="cwAiCfgKey" placeholder="sk-...">
+            </div>
+            <div class="cw-gen-row">
+              <label>模型名（可手输或选预设，选预设自动填 Base URL）</label>
+              <select id="cwAiCfgModel">
+                <optgroup label="智谱 GLM">
+                  <option value="glm-4.7-flash" data-url="https://open.bigmodel.cn/api/paas/v4" selected>glm-4.7-flash（免费·默认推荐）</option>
+                  <option value="glm-4.7-flashx" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.7-flashx（轻量高速）</option>
+                  <option value="glm-4.7" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.7（推荐·平衡）</option>
+                  <option value="glm-5.3" data-url="https://open.bigmodel.cn/api/paas/v4">glm-5.3（2026-08 新品·编程最强）</option>
+                  <option value="glm-5.3-flash" data-url="https://open.bigmodel.cn/api/paas/v4">glm-5.3-flash（新品·快）</option>
+                  <option value="glm-5.2" data-url="https://open.bigmodel.cn/api/paas/v4">glm-5.2（开源旗舰）</option>
+                  <option value="glm-5.1" data-url="https://open.bigmodel.cn/api/paas/v4">glm-5.1（长程任务·自主 8 小时）</option>
+                  <option value="glm-5-turbo" data-url="https://open.bigmodel.cn/api/paas/v4">glm-5-turbo（性价比）</option>
+                  <option value="glm-4.6" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.6（编码·推荐）</option>
+                  <option value="glm-4.6v" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.6v（视觉）</option>
+                  <option value="glm-4.5-air" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.5-air（轻量）</option>
+                  <option value="glm-4.5-flash" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.5-flash（免费）</option>
+                  <option value="glm-4-long" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4-long（1M 超长上下文）</option>
+                </optgroup>
+                <optgroup label="OpenAI">
+                  <option value="gpt-5" data-url="https://api.openai.com/v1">gpt-5（旗舰·最新）</option>
+                  <option value="gpt-5-mini" data-url="https://api.openai.com/v1">gpt-5-mini（推荐·性价比）</option>
+                  <option value="gpt-5-nano" data-url="https://api.openai.com/v1">gpt-5-nano（极便宜）</option>
+                  <option value="gpt-5-chat-latest" data-url="https://api.openai.com/v1">gpt-5-chat-latest（ChatGPT 同款）</option>
+                  <option value="gpt-4.1" data-url="https://api.openai.com/v1">gpt-4.1（1M 上下文）</option>
+                  <option value="gpt-4.1-mini" data-url="https://api.openai.com/v1">gpt-4.1-mini（推荐·1M）</option>
+                  <option value="gpt-4.1-nano" data-url="https://api.openai.com/v1">gpt-4.1-nano</option>
+                  <option value="gpt-4o" data-url="https://api.openai.com/v1">gpt-4o（多模态）</option>
+                  <option value="gpt-4o-mini" data-url="https://api.openai.com/v1">gpt-4o-mini（便宜）</option>
+                  <option value="o3" data-url="https://api.openai.com/v1">o3（推理）</option>
+                  <option value="o3-pro" data-url="https://api.openai.com/v1">o3-pro（推理·最强）</option>
+                  <option value="o4-mini" data-url="https://api.openai.com/v1">o4-mini（推理·快·推荐）</option>
+                  <option value="o1" data-url="https://api.openai.com/v1">o1（推理·旧旗舰）</option>
+                  <option value="o1-mini" data-url="https://api.openai.com/v1">o1-mini（推理·轻量）</option>
+                </optgroup>
+                <optgroup label="DeepSeek">
+                  <option value="deepseek-v4-pro" data-url="https://api.deepseek.com">deepseek-v4-pro（2026 旗舰）</option>
+                  <option value="deepseek-v4-flash" data-url="https://api.deepseek.com">deepseek-v4-flash（推荐·便宜·Agent 强化）</option>
+                  <option value="deepseek-chat" data-url="https://api.deepseek.com">deepseek-chat（V3.2·兼容·将被弃用）</option>
+                  <option value="deepseek-reasoner" data-url="https://api.deepseek.com">deepseek-reasoner（V3.2 推理）</option>
+                </optgroup>
+                <optgroup label="通义千问 Qwen3">
+                  <option value="qwen3-max" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-max（旗舰·1T+ 参数）</option>
+                  <option value="qwen3-max-preview" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-max-preview（新版预览）</option>
+                  <option value="qwen3-coder-plus" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-coder-plus（编程·推荐）</option>
+                  <option value="qwen3-coder-flash" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-coder-flash（编程·免费）</option>
+                  <option value="qwen3-coder-next" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-coder-next（编程·新）</option>
+                  <option value="qwen3-235b-a22b" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-235b-a22b（开源旗舰）</option>
+                  <option value="qwen3-30b-a3b" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-30b-a3b</option>
+                  <option value="qwen3-next-80b-a3b-instruct" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-next-80b-a3b-instruct</option>
+                  <option value="qwen3-next-80b-a3b-thinking" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-next-80b-a3b-thinking</option>
+                  <option value="qwen-plus" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen-plus（兼容旧名）</option>
+                  <option value="qwen-turbo" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen-turbo</option>
+                  <option value="qwen-max" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen-max</option>
+                  <option value="qwen-long" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen-long（长文本）</option>
+                </optgroup>
+                <optgroup label="Kimi（Moonshot）">
+                  <option value="kimi-k3" data-url="https://api.moonshot.cn/v1">kimi-k3（旗舰·1M 上下文）</option>
+                  <option value="kimi-k2.6" data-url="https://api.moonshot.cn/v1">kimi-k2.6（推荐·多模态·256K）</option>
+                  <option value="kimi-k2.7-code" data-url="https://api.moonshot.cn/v1">kimi-k2.7-code（编程）</option>
+                  <option value="kimi-k2.7-code-highspeed" data-url="https://api.moonshot.cn/v1">kimi-k2.7-code-highspeed（编程·快）</option>
+                  <option value="kimi-k2.5" data-url="https://api.moonshot.cn/v1">kimi-k2.5（多模态·2026-01）</option>
+                  <option value="moonshot-v1-8k" data-url="https://api.moonshot.cn/v1">moonshot-v1-8k（兼容旧版）</option>
+                  <option value="moonshot-v1-32k" data-url="https://api.moonshot.cn/v1">moonshot-v1-32k</option>
+                  <option value="moonshot-v1-128k" data-url="https://api.moonshot.cn/v1">moonshot-v1-128k</option>
+                </optgroup>
+                <optgroup label="自定义">
+                  <option value="__custom__">自定义模型（手输）…</option>
+                </optgroup>
+              </select>
+              <input type="text" id="cwAiCfgModelCustom" placeholder="例如：claude-sonnet-4-5、自建中转模型名" style="display:none;margin-top:6px">
+            </div>
+          </div>
+
+          <div class="cw-gen-row">
+            <label>课件生成要求（可选，填一次长期生效）</label>
+            <textarea id="cwAiCfgExtraRules" rows="4" placeholder="例：&#10;每个知识点都要配一个生活化的比喻&#10;代码注释一律用中文，变量名用英文&#10;练习题难度中等，不要出现超纲内容&#10;每页讲解控制在 3 分钟以内"
+              style="width:100%;padding:8px 10px;border:1px solid var(--border-color,#ddd);border-radius:6px;
+                     font-size:13px;line-height:1.6;min-height:88px;resize:vertical;box-sizing:border-box;
+                     font-family:inherit;"></textarea>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.5">
+              一行一条。这里的要求优先级最高，会覆盖系统内置写法。不满意 AI 出的课件时，先来这里加规则。
+            </div>
+          </div>
+          <div class="cw-gen-actions">
+            <button class="btn btn-secondary btn-sm" id="cwAiCfgTestBtn">🔌 测试连接</button>
+            <span id="cwAiCfgTestResult" style="font-size:12px;color:var(--text-secondary);margin-left:10px"></span>
+            <span style="flex:1"></span>
+            <button class="btn btn-secondary" id="cwAiCfgCancel">取消</button>
+            <button class="btn btn-primary" id="cwAiCfgSave">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新建课件向导 -->
+  <div class="modal-overlay" id="cwGenModal">
+    <div class="modal cw-gen-modal">
+      <div class="modal-header">
+        <h3 id="cwGenTitle">✨ 新建课件</h3>
+        <button class="modal-close" id="cwGenClose">×</button>
+      </div>
+      <div class="modal-body">
+        <!-- Step 1: 输入参数 -->
+        <div id="cwGenStep1" class="cw-gen-step">
+          <div class="cw-gen-form">
+            <div class="cw-gen-row">
+              <label>选题方式</label>
+              <div class="cw-src-seg" id="cwGenSrcSeg">
+                <button data-src="free" class="active">自由主题</button>
+                <button data-src="syllabus">从考纲生成</button>
+              </div>
+            </div>
+
+            <!-- 从考纲生成：考试 → 级别 → 章节 -->
+            <div id="cwGenSyllabus" hidden>
+              <div class="cw-gen-row-grid">
+                <div class="cw-gen-row">
+                  <label>考试</label>
+                  <select id="cwGenExam"></select>
+                </div>
+                <div class="cw-gen-row">
+                  <label>级别</label>
+                  <select id="cwGenLevel"></select>
+                </div>
+              </div>
+              <div class="cw-gen-row">
+                <label>章节（知识点）</label>
+                <select id="cwGenTopicSel"></select>
+              </div>
+              <div class="cw-gen-syl-preview" id="cwGenSylPreview"></div>
+            </div>
+
+            <div class="cw-gen-row" id="cwGenTopicRow">
+              <label>课题（必填）</label>
+              <input type="text" id="cwGenTopic" placeholder="例：Python 循环 / 分数的初步认识">
+            </div>
+            <div class="cw-gen-row-grid">
+              <div class="cw-gen-row">
+                <label>学段</label>
+                <select id="cwGenStage">
+                  <option value="kindergarten">幼儿园</option>
+                  <option value="primary-low">小学低年级（1-3）</option>
+                  <option value="primary-high" selected>小学高年级（4-6）</option>
+                  <option value="junior">初中</option>
+                  <option value="senior">高中</option>
+                </select>
+              </div>
+              <div class="cw-gen-row">
+                <label>学科</label>
+                <select id="cwGenSubject">
+                  <option value="coding" selected>少儿编程</option>
+                  <option value="math">数学</option>
+                  <option value="chinese">语文</option>
+                  <option value="english">英语</option>
+                  <option value="science">科学</option>
+                  <option value="general">综合</option>
+                </select>
+              </div>
+            </div>
+            <div class="cw-gen-row-grid">
+              <div class="cw-gen-row">
+                <label>课时长度（分钟）</label>
+                <input type="number" id="cwGenMinutes" value="90" min="30" max="180">
+              </div>
+              <div class="cw-gen-row">
+                <label>课型</label>
+                <select id="cwGenLessonType">
+                  <option value="new" selected>新授课</option>
+                  <option value="review">复习课</option>
+                  <option value="exercise">习题课</option>
+                  <option value="project">项目课</option>
+                  <option value="test">测评课</option>
+                </select>
+              </div>
+            </div>
+            <div class="cw-gen-row" id="cwGenTextbookRow">
+              <label>教材版本（选填）</label>
+              <input type="text" id="cwGenTextbook" placeholder="例：人教版 / 北师大版">
+            </div>
+            <div class="cw-gen-row" id="cwGenGoalRow">
+              <label>教学目标（选填）</label>
+              <textarea id="cwGenGoal" rows="2" placeholder="例：理解 for 循环的语法、能用 for 完成重复任务"></textarea>
+            </div>
+            <div class="cw-gen-row" style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:12px;color:var(--text-secondary)">AI 配置：</span>
+              <span id="cwGenAiStatus" style="font-size:12px">未检测</span>
+              <span style="flex:1"></span>
+              <button class="btn btn-sm btn-secondary" id="cwGenOpenCfgBtn">⚙ 配置</button>
+            </div>
+          </div>
+          <div class="cw-gen-actions">
+            <button class="btn btn-secondary" id="cwGenCancelBtn">取消</button>
+            <span style="flex:1"></span>
+            <button class="btn btn-primary" id="cwGenStartBtn">下一步：生成大纲 →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: 大纲预览 -->
+        <div id="cwGenStep2" class="cw-gen-step" hidden>
+          <p style="color:var(--text-secondary);font-size:13px;margin-bottom:8px">
+            AI 已生成大纲，可直接修改标题/调整顺序/增删页面，确认后开始生成具体内容。
+          </p>
+          <div class="cw-gen-meta" id="cwGenOutlineMeta"></div>
+          <div id="cwGenOutline" class="cw-gen-outline"></div>
+          <div class="cw-gen-outline-tools">
+            <button class="btn btn-secondary btn-sm" id="cwGenAddPageBtn">➕ 新增一页</button>
+            <button class="btn btn-secondary btn-sm" id="cwGenResetBtn">↻ 重置为 AI 生成</button>
+            <span style="flex:1"></span>
+            <span style="font-size:12px;color:var(--text-muted)">拖拽 ≡ 可调顺序</span>
+          </div>
+          <div class="cw-gen-actions">
+            <button class="btn btn-secondary" id="cwGenBackBtn">← 返回修改</button>
+            <span style="flex:1"></span>
+            <button class="btn btn-primary" id="cwGenConfirmBtn">✓ 确认大纲，开始生成</button>
+          </div>
+        </div>
+
+        <!-- Step 3: 生成进度 -->
+        <div id="cwGenStep3" class="cw-gen-step" hidden>
+          <div class="cw-gen-progress">
+            <div class="cw-gen-progress-bar"><div id="cwGenProgressBar"></div></div>
+            <div id="cwGenProgressMsg" class="cw-gen-progress-msg">准备生成…</div>
+          </div>
+          <div id="cwGenResult" class="cw-gen-result"></div>
+          <div class="cw-gen-actions">
+            <span style="flex:1"></span>
+            <button class="btn btn-primary" id="cwGenFinishBtn" hidden>进入预览 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- 反馈弹窗（沿用模板，保证 auth.js/app.js 兼容） -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+          欢迎提出你的想法和建议！选择一种方式联系我：
+        </p>
+        <div class="feedback-options">
+          <div class="feedback-option" id="feedbackOptionEmail">
+            <div class="feedback-option-icon">📧</div>
+            <div class="feedback-option-text">
+              <h4>发邮件给我</h4>
+              <p>查看我的邮箱地址，直接发邮件</p>
+            </div>
+          </div>
+          <div class="feedback-option" id="feedbackOptionMessage">
+            <div class="feedback-option-icon">✍️</div>
+            <div class="feedback-option-text">
+              <h4>在线留言</h4>
+              <p>填写表单留言，我会尽快查看</p>
+            </div>
+          </div>
+        </div>
+        <div class="email-display">2875902295@qq.com</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全屏放映浮层 -->
+  <div class="cw-fs" id="cwFs">
+    <div class="cw-fs-top">
+      <span class="t" id="cwFsTitle"></span>
+      <span class="spacer"></span>
+      <button id="cwFsPrev">← 上一页</button>
+      <button id="cwFsNext">下一页 →</button>
+      <button id="cwFsExit">退出 (Esc)</button>
+    </div>
+    <div class="cw-fs-stage"><div class="cw-fs-frame" id="cwFsFrame"></div></div>
+  </div>
+
+  <!-- 第三方库 -->
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/supabase.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/app.js"></script>
+
+  <!-- 考纲数据（GESP / CSP，随仓库版本控制，不进数据库） -->
+  <script src="data/gesp-syllabus.js?v=1"></script>
+  <script src="data/csp-syllabus.js?v=1"></script>
+
+  <!-- 课件生成器脚本 -->
+  <script src="js/layouts.js?v=8"></script>
+  <script src="js/tokenizer.js?v=2"></script>
+  <script src="js/layout-engine.js?v=2"></script>
+  <script src="js/demo-data.js?v=2"></script>
+  <script src="js/render-html.js?v=4"></script>
+  <script src="js/render-pptx.js?v=7"></script>
+  <script src="js/ai.js?v=5"></script>
+  <script src="js/generator.js?v=8"></script>
+  <script src="js/app.js?v=10"></script>
+  <script src="../../js/page-loader.js" defer></script>
+</body>
+</html>

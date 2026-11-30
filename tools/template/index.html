@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工具模板 - TeachTools</title>
+  <!-- 引用全局样式 -->
+  <link rel="stylesheet" href="../../css/style.css?v=42">
+  <!-- 工具专属样式 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏（和首页保持一致） -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="../../assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item">
+          <span class="contact-icon">🔗</span>
+          <span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback>
+          💬 提建议 / 联系我
+        </button>
+        <div class="copyright">
+          © 2026 TeachTools<br>Made with ♥ by 你
+        </div>
+      </div>
+    </aside>
+
+    <!-- 侧边栏展开/收起按钮 -->
+    <button class="sidebar-toggle" id="sidebarToggle" title="收起/展开侧边栏">
+      ◀
+    </button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航 -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="../../index.html" class="btn btn-secondary btn-sm">← 返回工具箱</a>
+          <span style="margin-left: 16px; font-weight: 600; color: var(--text-primary);">🛠️ 工具名称</span>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser"></span>
+          <button class="btn-logout" id="pg_logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- 工具内容区 -->
+        <div class="card">
+          <div class="card-header">
+            工具标题
+          </div>
+          <div class="card-body">
+            <p style="color: var(--text-secondary);">
+              这里是工具的主要内容区域，你可以在这里写工具的界面和逻辑。
+            </p>
+            <p style="color: var(--text-muted); font-size: 13px; margin-top: 12px;">
+              💡 提示：复制整个 template 文件夹，改个名字，然后修改这里的内容就能创建新工具了。
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- 反馈弹窗 -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedbackOptionsView">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+            欢迎提出你的想法和建议！选择一种方式联系我：
+          </p>
+          <div class="feedback-options">
+            <div class="feedback-option" id="feedbackOptionEmail">
+              <div class="feedback-option-icon">📧</div>
+              <div class="feedback-option-text">
+                <h4>发邮件给我</h4>
+                <p>查看我的邮箱地址，直接发邮件</p>
+              </div>
+            </div>
+            <div class="feedback-option" id="feedbackOptionMessage">
+              <div class="feedback-option-icon">✍️</div>
+              <div class="feedback-option-text">
+                <h4>在线留言</h4>
+                <p>填写表单留言，我会尽快查看</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="feedbackEmailView" style="display: none;">
+          <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">
+            你可以通过以下邮箱联系我：
+          </p>
+          <div class="email-display">
+            2875902295@qq.com
+          </div>
+        </div>
+        <div id="feedbackMessageView" style="display: none;">
+          <div class="form-group">
+            <label for="feedbackName">你的称呼（选填）</label>
+            <input type="text" id="feedbackName" placeholder="怎么称呼你？">
+          </div>
+          <div class="form-group">
+            <label for="feedbackEmailInput">你的邮箱（选填，方便我回复）</label>
+            <input type="email" id="feedbackEmailInput" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label for="feedbackMessageText">留言内容 *</label>
+            <textarea id="feedbackMessageText" placeholder="说说你的想法、建议或者遇到的问题..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="submitFeedback">
+            提交留言
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/supabase.js?v=2026sep01-41"></script>
+  <script src="../../js/auth.js?v=2026sep03-1"></script>
+  <script src="../../js/app.js?v=2026sep01-41"></script>
+  <!-- 工具自己的脚本 -->
+  <script src="script.js?v=2026sep01-41"></script>
+
+</body>
+</html>

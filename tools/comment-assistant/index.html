@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课后评语助手 - TeachTools</title>
+  <link rel="stylesheet" href="../../css/style.css?v=42">
+  <link rel="stylesheet" href="css/style.css?v=22">
+</head>
+<body>
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__inner">
+      <div class="page-loader__spinner" aria-hidden="true"></div>
+      <img class="page-loader__avatar" src="../../assets/avatar.jpg" alt="路宽">
+      <div class="page-loader__name">路宽</div>
+      <div class="page-loader__bio">我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。</div>
+    </div>
+  </div>
+
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏（与其他工具页一致，默认收起） -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <button class="sidebar-toggle" id="sidebarToggle" title="收起/展开侧边栏">◀</button>
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="../../assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item"><span class="contact-icon">🔗</span><span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span></div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback="">💬 提建议 / 联系我</button>
+        <div class="copyright">© 2026 TeachTools<br>Made with ♥ by 你</div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标 -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">☰</button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航（与其他工具页一致：← 返回工具箱 + 工具名） -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="../../index.html" class="btn btn-secondary btn-sm">← 返回工具箱</a>
+          <span style="margin-left: 16px; font-weight: 600; color: var(--text-primary);">📝 课后评语助手</span>
+        </div>
+        <div class="nav-right">
+          <div class="sync-status" id="syncStatus" title="点击立即同步">
+            <span class="sync-status__icon" id="syncStatusIcon">✅</span>
+            <span class="sync-status__text" id="syncStatusText">已同步</span>
+          </div>
+          <span class="nav-user" id="pg_navuser"></span>
+          <button class="btn-logout" id="pg_logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- 演示模式提示 -->
+        <div class="demo-banner" id="demoBanner" style="display: none;">
+          <span class="demo-icon">📌</span>
+          <span>当前为演示模式，数据仅保存在本地浏览器。登录后可解锁完整功能与云端模板。</span>
+        </div>
+
+        <!-- 老数据迁移提示：本地有课表但云端为空时出现 -->
+        <div class="migration-banner" id="migrationBanner" style="display: none;">
+          <span class="migration-banner__icon">☁️</span>
+          <div class="migration-banner__text">
+            <strong>检测到本地历史课表</strong>
+            <span>点击上传到云端，换设备后仍可查看课表与考勤记录</span>
+          </div>
+          <div class="migration-banner__actions">
+            <button class="btn btn-primary btn-sm" id="migrationUploadBtn">一键上传</button>
+            <button class="btn btn-secondary btn-sm" id="migrationDismissBtn">稍后再说</button>
+          </div>
+        </div>
+
+        <!-- 学期归档提示：云端有超过 1 年的旧学期时出现 -->
+        <div class="archive-banner" id="archiveBanner" style="display: none;">
+          <span class="archive-banner__icon">📦</span>
+          <div class="archive-banner__text">
+            <strong>学期归档提醒</strong>
+            <span>你云端有 <strong id="archiveCount">0</strong> 个学期的考勤数据已超过 1 年，建议导出后备份并清理，避免长期累积占用空间。</span>
+          </div>
+          <div class="archive-banner__actions">
+            <button class="btn btn-primary btn-sm" id="archiveExportBtn">去导出</button>
+            <button class="btn btn-secondary btn-sm" id="archiveDismissBtn">稍后再说</button>
+          </div>
+        </div>
+
+        <!-- 未登录提示（横向横幅） -->
+        <div class="login-prompt" id="loginPrompt" style="display: none;">
+          <div class="login-prompt-icon">🔒</div>
+          <div class="login-prompt-text">
+            <strong>登录后可使用完整功能</strong>
+            <span class="login-prompt-features">
+              <span>✅ 上传管理课表</span>
+              <span>✅ 生成学生评语</span>
+              <span>✅ 查看考勤统计</span>
+              <span>✅ 导出报告文档</span>
+            </span>
+          </div>
+          <div class="login-prompt-actions">
+            <a href="../../login.html" class="btn btn-primary btn-sm">立即登录</a>
+            <button class="btn btn-secondary btn-sm" id="viewDemoBtn">查看演示</button>
+          </div>
+        </div>
+
+        <!-- 导航标签 -->
+        <nav class="nav-tabs" id="mainNav">
+          <a href="#welcome" class="nav-tab active" data-tab="welcome">功能介绍</a>
+          <a href="#schedule" class="nav-tab" data-tab="schedule">📅 课表管理</a>
+          <a href="#attendance" class="nav-tab" data-tab="attendance">✅ 考勤确认</a>
+          <a href="#generate" class="nav-tab" data-tab="generate">✍️ 评语生成</a>
+          <a href="#reports" class="nav-tab" data-tab="reports">📊 统计报表</a>
+        </nav>
+
+        <!-- 功能介绍页 -->
+        <section class="page-section active" id="welcomeSection">
+          <div class="card">
+            <h2 style="margin-bottom: 20px;">👋 欢迎使用课后评语助手</h2>
+
+            <p style="color: var(--text-secondary); margin-bottom: 24px;">
+              专为教培老师设计的课后评语生成工具，帮助您高效完成课后评语书写和考勤统计工作。
+            </p>
+
+            <div class="ca-grid">
+              <div class="ca-card" data-target="schedule">
+                <div class="ca-card-icon">📅</div>
+                <div class="ca-card-title">课表管理</div>
+                <div class="ca-card-desc">上传 Excel 课表，自动识别班级和学生信息，支持动态调整</div>
+              </div>
+
+              <div class="ca-card" data-target="attendance">
+                <div class="ca-card-icon">✅</div>
+                <div class="ca-card-title">考勤确认</div>
+                <div class="ca-card-desc">上课后快速确认出勤学生，记录请假和补课销假</div>
+              </div>
+
+              <div class="ca-card" data-target="generate">
+                <div class="ca-card-icon">✍️</div>
+                <div class="ca-card-title">评语生成</div>
+                <div class="ca-card-desc">AI 生成 + 模板套用双模式，支持逐个微调和批量调整</div>
+              </div>
+
+              <div class="ca-card" data-target="reports">
+                <div class="ca-card-icon">📊</div>
+                <div class="ca-card-title">统计报表</div>
+                <div class="ca-card-desc">周/月汇总统计，支持在线查看和导出文档</div>
+              </div>
+            </div>
+
+            <!-- 功能特点 -->
+            <div style="margin-top: 32px;">
+              <h3 style="margin-bottom: 16px;">✨ 功能特点</h3>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+                <div style="padding: 16px; background: var(--bg-secondary, #f8f9fa); border-radius: 8px;">
+                  <div style="font-size: 24px; margin-bottom: 8px;">📤</div>
+                  <div style="font-weight: 600; margin-bottom: 4px;">Excel 智能解析</div>
+                  <div style="font-size: 13px; color: var(--text-secondary);">自动识别课表中的时间、班级、人数和学员信息</div>
+                </div>
+
+                <div style="padding: 16px; background: var(--bg-secondary, #f8f9fa); border-radius: 8px;">
+                  <div style="font-size: 24px; margin-bottom: 8px;">🤖</div>
+                  <div style="font-weight: 600; margin-bottom: 4px;">AI + 模板双模式</div>
+                  <div style="font-size: 13px; color: var(--text-secondary);">AI 智能生成评语，也可使用模板套用节省用量</div>
+                </div>
+
+                <div style="padding: 16px; background: var(--bg-secondary, #f8f9fa); border-radius: 8px;">
+                  <div style="font-size: 24px; margin-bottom: 8px;">👶</div>
+                  <div style="font-weight: 600; margin-bottom: 4px;">多风格适配</div>
+                  <div style="font-size: 13px; color: var(--text-secondary);">针对幼儿园、小低、小高不同年龄段调整风格</div>
+                </div>
+
+                <div style="padding: 16px; background: var(--bg-secondary, #f8f9fa); border-radius: 8px;">
+                  <div style="font-size: 24px; margin-bottom: 8px;">📱</div>
+                  <div style="font-weight: 600; margin-bottom: 4px;">本地优先存储</div>
+                  <div style="font-size: 13px; color: var(--text-secondary);">数据保存在本地浏览器，登录后支持云端模板同步</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 课表管理页 -->
+        <section class="page-section" id="scheduleSection">
+          <div class="card">
+            <div class="ca-card-header">
+              <h2 class="ca-card-title">📅 课表管理</h2>
+              <div class="ca-toolbar-group">
+                <button class="btn btn-primary btn-sm" id="uploadScheduleBtn">
+                  <span>⬆️</span> 上传课表
+                </button>
+                <button class="btn btn-secondary btn-sm" id="newScheduleBtn">
+                  <span>➕</span> 新建空白课表
+                </button>
+              </div>
+            </div>
+
+            <!-- 课表列表 + 今日提示 -->
+            <div class="schedule-layout">
+              <div id="scheduleList"></div>
+              <div id="scheduleTodayPanel" class="today-panel-card" style="display: none;"></div>
+            </div>
+          </div>
+
+          <!-- 课表明细（默认显示列表第一个课表；无课表时隐藏） -->
+          <div class="card mt-2" id="scheduleDetail" style="display: none;">
+            <div class="ca-card-header">
+              <h3 class="ca-card-title" id="scheduleTitle">课表明细</h3>
+              <button class="btn btn-text btn-sm" id="editScheduleName">✏️ 编辑名称</button>
+            </div>
+
+            <!-- 班级列表 -->
+            <div class="ca-table-wrapper">
+              <table class="ca-table" id="classTable">
+                <thead>
+                  <tr>
+                    <th>班级名称</th>
+                    <th>上课时间</th>
+                    <th>人数</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="classTableBody"></tbody>
+              </table>
+            </div>
+
+            <button class="btn btn-secondary btn-sm mt-2" id="addClassBtn">➕ 添加班级</button>
+          </div>
+        </section>
+
+        <!-- 考勤确认页 -->
+        <section class="page-section" id="attendanceSection">
+          <div class="card">
+            <div class="ca-card-header">
+              <h2 class="ca-card-title">✅ 考勤确认</h2>
+              <div class="ca-toolbar-group">
+                <select class="ca-select" id="attendanceScheduleSelect" style="width: 200px;">
+                  <option value="">选择课表</option>
+                </select>
+                <input type="date" class="ca-input" id="attendanceDate" style="width: 150px;">
+              </div>
+            </div>
+
+            <div id="attendanceContent"></div>
+          </div>
+        </section>
+
+        <!-- 评语生成页 -->
+        <section class="page-section" id="generateSection">
+          <!-- 第一步：选择班级（来自考勤数据） -->
+          <div class="card" id="generateClassStep">
+            <div class="ca-card-header">
+              <h2 class="ca-card-title">✍️ 评语生成</h2>
+            </div>
+            <p class="text-muted" style="margin-bottom: 16px; font-size: 13px;">
+              选择已完成考勤的班级，为出勤学生逐个生成评语
+            </p>
+            <!-- 按日期筛选（默认当天，可切换其它有考勤的日期） -->
+            <div class="generate-date-bar">
+              <label class="generate-date-bar__label" for="generateDate">考勤日期</label>
+              <input type="date" class="ca-input generate-date-bar__input" id="generateDate">
+            </div>
+            <div id="generateClassList"></div>
+          </div>
+
+          <!-- 第二步：逐个学生生成 -->
+          <div class="card" id="generateWorkStep" style="display: none;">
+            <div class="ca-card-header">
+              <div class="ca-flex-row" style="gap: 10px;">
+                <button class="btn btn-text btn-sm" id="backToClassListBtn">← 返回班级列表</button>
+                <h3 class="ca-card-title" id="generateWorkTitle" style="margin: 0;">班级名</h3>
+              </div>
+              <span class="rp-total-badge" id="generateProgressBadge">第 0 / 0 个</span>
+            </div>
+
+            <!-- 学生进度条 -->
+            <div class="generate-student-strip" id="generateStudentStrip"></div>
+
+            <!-- 当前学生 -->
+            <div class="generate-current-student" id="generateCurrentStudent"></div>
+
+            <!-- 全局设置：风格 + 学科 + 模板 -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+              <div class="ca-form-group">
+                <label class="ca-form-label">评语风格</label>
+                <select class="ca-select" id="generateStyleSelect">
+                  <option value="kindergarten">🏠 幼儿园</option>
+                  <option value="primary-low" selected>📗 小学低年级（1-3年级）</option>
+                  <option value="primary-high">📘 小学高年级（4-6年级）</option>
+                  <option value="junior">📙 初中（7-9年级）</option>
+                  <option value="senior">📕 高中（10-12年级）</option>
+                </select>
+              </div>
+
+              <div class="ca-form-group">
+                <label class="ca-form-label">学科</label>
+                <select class="ca-select" id="generateSubjectSelect">
+                  <option value="general" selected>通用</option>
+                  <option value="math">🧮 数学</option>
+                  <option value="chinese">📖 语文</option>
+                  <option value="english">🔤 英语</option>
+                  <option value="coding">💻 少儿编程</option>
+                  <option value="science">🔬 科学</option>
+                  <option value="art">🎨 美术</option>
+                  <option value="music">🎵 音乐</option>
+                  <option value="pe">⚽ 体育</option>
+                  <option value="robot">🤖 乐高/机器人</option>
+                  <option value="chess">♟️ 围棋/棋类</option>
+                </select>
+              </div>
+
+              <div class="ca-form-group">
+                <label class="ca-form-label">
+                  评语模板
+                  <a href="javascript:void(0)" onclick="openTemplateManager()" style="font-weight:400; font-size:12px; color:var(--primary-color);">⚙️ 管理</a>
+                </label>
+                <select class="ca-select" id="templateSelect"></select>
+              </div>
+            </div>
+
+            <!-- 思维目标 -->
+            <div class="ca-form-group">
+              <label class="ca-form-label">本节课三维/四维目标</label>
+              <textarea class="ca-textarea" id="generateGoal" placeholder="输入本节课的教学目标，如：1. 掌握加减法运算 2. 培养逻辑思维能力 3. 养成认真检查的习惯"></textarea>
+            </div>
+
+            <!-- 标签选择（每个学生单独选择） -->
+            <div class="ca-form-group mt-2">
+              <label class="ca-form-label">选择评语标签（可多选）</label>
+              <div id="tagSelector"></div>
+            </div>
+
+            <!-- 生成按钮 -->
+            <div class="ca-flex-row mt-2">
+              <button class="btn btn-primary" id="generateAIBtn">
+                <span>🤖</span> AI 生成评语
+              </button>
+              <button class="btn btn-secondary" id="generateTemplateBtn">
+                <span>📝</span> 模板套用
+              </button>
+              <button class="btn btn-text btn-sm" id="openAIConfigBtn" title="配置 AI 接口">⚙️ AI 设置</button>
+            </div>
+            <div class="ca-form-hint" id="aiStatusHint" style="margin-top: 8px;"></div>
+          </div>
+
+          <!-- 评语预览 -->
+          <div class="card mt-2" id="commentPreview" style="display: none;">
+            <div class="ca-card-header">
+              <h3 class="ca-card-title">评语预览</h3>
+              <div class="ca-toolbar-group">
+                <button class="btn btn-text btn-sm" id="historyBtn">📚 历史</button>
+                <button class="btn btn-text btn-sm" id="batchEditBtn">📝 批量编辑</button>
+                <button class="btn btn-secondary btn-sm" id="exportCommentsBtn">📄 导出 Word</button>
+              </div>
+            </div>
+
+            <div id="commentList"></div>
+          </div>
+        </section>
+
+        <!-- 统计报表页 -->
+        <section class="page-section" id="reportsSection">
+          <div class="card">
+            <div class="ca-card-header">
+              <h2 class="ca-card-title">📊 统计报表</h2>
+              <div class="ca-toolbar-group">
+                <select class="ca-select" id="reportTypeSelect">
+                  <option value="week">本周汇总</option>
+                  <option value="month">本月汇总</option>
+                  <option value="custom">自定义范围</option>
+                </select>
+                <span id="reportCustomRange" style="display: none; align-items: center; gap: 6px;">
+                  <input type="date" class="ca-input ca-input--date" id="reportDateFrom">
+                  <span class="text-muted">至</span>
+                  <input type="date" class="ca-input ca-input--date" id="reportDateTo">
+                </span>
+                <button class="btn btn-secondary btn-sm" id="exportReportBtn">📥 导出 Excel</button>
+              </div>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="stat-grid" id="statGrid">
+              <div class="stat-card stat-card--clickable" data-stat="present">
+                <div class="stat-value text-success" id="statPresent">0</div>
+                <div class="stat-label">出勤人次</div>
+              </div>
+              <div class="stat-card stat-card--clickable" data-stat="absent">
+                <div class="stat-value text-danger" id="statAbsent">0</div>
+                <div class="stat-label">请假人次</div>
+              </div>
+              <div class="stat-card stat-card--clickable" data-stat="makeup">
+                <div class="stat-value" style="color: var(--warning-color);" id="statMakeup">0</div>
+                <div class="stat-label">已销假人次</div>
+              </div>
+              <div class="stat-card stat-card--clickable" data-stat="extras">
+                <div class="stat-value" style="color: #7c3aed;" id="statExtras">0</div>
+                <div class="stat-label">临时学生人次</div>
+              </div>
+              <div class="stat-card" data-stat="rate">
+                <div class="stat-value" style="color: var(--primary-color, #4a90d9);" id="statRate">—</div>
+                <div class="stat-label">总出勤率</div>
+              </div>
+              <div class="stat-card stat-card--clickable" data-stat="comments">
+                <div class="stat-value" id="statComments">0</div>
+                <div class="stat-label">已写评语</div>
+              </div>
+            </div>
+
+            <!-- 详细表格 -->
+            <div class="ca-table-wrapper mt-2">
+              <table class="ca-table" id="reportTable">
+                <thead>
+                  <tr>
+                    <th>班级</th>
+                    <th>上课次数</th>
+                    <th>出勤</th>
+                    <th>请假</th>
+                    <th>已销假</th>
+                    <th>调课</th>
+                    <th>补课</th>
+                    <th>体验</th>
+                    <th>出勤率</th>
+                    <th>评语数</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="reportEmpty" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📊</div>
+              <div class="empty-state-title">暂无统计数据</div>
+              <div class="empty-state-desc">完成考勤和评语生成后将自动统计</div>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /.content-wrapper -->
+    </main>
+  </div><!-- /.app-container -->
+
+  <!-- 隐藏的文件上传input -->
+  <input type="file" id="fileInput" accept=".xlsx,.xls" style="display: none;">
+
+  <!-- 模态框：添加/编辑班级 -->
+  <div class="modal-overlay" id="addClassModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="addClassModalTitle">添加班级</h3>
+        <button class="modal-close" onclick="closeModal('addClassModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="ca-form-group">
+          <label class="ca-form-label">班级名称 *</label>
+          <input type="text" class="ca-input" id="classNameInput" placeholder="如：三年级数学A班">
+        </div>
+        <div class="ca-form-group">
+          <label class="ca-form-label">上课时间</label>
+          <div style="display: flex; gap: 8px;">
+            <select class="ca-select" id="classDaySelect" style="flex: 1;">
+              <option value="1">周一</option>
+              <option value="2">周二</option>
+              <option value="3">周三</option>
+              <option value="4">周四</option>
+              <option value="5">周五</option>
+              <option value="6">周六</option>
+              <option value="7">周日</option>
+            </select>
+            <input type="time" class="ca-input" id="classTimeStart" style="flex: 1;" value="09:00">
+            <span style="align-self: center;">至</span>
+            <input type="time" class="ca-input" id="classTimeEnd" style="flex: 1;" value="10:00">
+          </div>
+        </div>
+        <div class="ca-form-group">
+          <div class="names-toolbar">
+            <label class="ca-form-label" style="margin-bottom:0;">学生名单</label>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm btn-secondary" id="classModeBtn" type="button">📝 文本模式</button>
+              <button class="btn btn-sm btn-secondary" id="classClearBtn" type="button">🗑️ 清空全部</button>
+            </div>
+          </div>
+
+          <!-- 文本模式 -->
+          <div id="classTextMode" class="names-mode-panel" style="display:none;">
+            <textarea class="ca-textarea names-textarea" id="classTextarea" placeholder="张三&#10;李四&#10;王五" style="min-height: 180px;"></textarea>
+          </div>
+
+          <!-- 列表模式（默认） -->
+          <div id="classListMode" class="names-mode-panel">
+            <div id="classListContainer" class="names-list"></div>
+            <button type="button" class="btn btn-ghost btn-block" id="classAddRowBtn" style="margin-top:10px;">
+              ➕ 新增一个学生
+            </button>
+          </div>
+
+          <div class="ca-form-hint" style="margin-top:8px;">💡 按序号逐个编辑，或切到「文本模式」粘贴整段名单；支持逗号、顿号分隔</div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <span id="classCountHint" style="color:var(--text-light, #999); font-size:13px;">共 0 人</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" onclick="closeModal('addClassModal')">取消</button>
+          <button class="btn btn-primary" id="saveClassBtn">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：考勤确认 -->
+  <div class="modal-overlay" id="attendanceModal">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">考勤确认 - <span id="attendanceClassName"></span></h3>
+        <button class="modal-close" onclick="closeModal('attendanceModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted" style="margin-bottom: 12px;">勾选出勤学生，默认全部出勤。本次来上课的<b>调课 / 补课 / 体验</b>学生可直接加到下方名单。</p>
+        <div class="attendance-addbar">
+          <select class="ca-select" id="attendanceExtraKind" title="临时学生类型">
+            <option value="adjust">🔀 调课学生</option>
+            <option value="makeup">🔄 补课学生</option>
+            <option value="trial">✨ 体验生</option>
+          </select>
+          <input type="text" class="ca-input" id="attendanceExtraName" placeholder="输入学生姓名，回车或点添加" maxlength="30">
+          <button type="button" class="btn btn-primary" onclick="addAttendanceExtra()">＋ 添加</button>
+        </div>
+        <div class="checkbox-group" id="attendanceCheckboxList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('attendanceModal')">取消</button>
+        <button class="btn btn-primary" id="saveAttendanceBtn">确认考勤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：调课 -->
+  <div class="modal-overlay" id="rescheduleModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">🔄 调课 - <span id="rescheduleClassName"></span></h3>
+        <button class="modal-close" onclick="closeModal('rescheduleModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="rescheduleClassId">
+        <div class="ca-form-group">
+          <label class="ca-form-label">新的上课时间</label>
+          <div style="display: flex; gap: 8px;">
+            <select class="ca-select" id="rescheduleDaySelect" style="flex: 1;">
+              <option value="1">周一</option>
+              <option value="2">周二</option>
+              <option value="3">周三</option>
+              <option value="4">周四</option>
+              <option value="5">周五</option>
+              <option value="6">周六</option>
+              <option value="7">周日</option>
+            </select>
+            <input type="time" class="ca-input" id="rescheduleTimeStart" style="flex: 1;" value="09:00">
+            <span style="align-self: center;">至</span>
+            <input type="time" class="ca-input" id="rescheduleTimeEnd" style="flex: 1;" value="10:00">
+          </div>
+        </div>
+        <div class="ca-form-group">
+          <label class="ca-form-label">调课原因（选填，记入历史）</label>
+          <input type="text" class="ca-input" id="rescheduleReason" placeholder="如：国庆放假顺延 / 学生集体活动">
+        </div>
+        <div class="ca-form-hint">调课后原时间会记入调课历史，可随时查看。</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('rescheduleModal')">取消</button>
+        <button class="btn btn-primary" onclick="ClassManager.saveReschedule()">确认调课</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：批量导入学生 -->
+  <div class="modal-overlay" id="bulkImportModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">📋 批量导入学生 - <span id="bulkImportClassName"></span></h3>
+        <button class="modal-close" onclick="closeModal('bulkImportModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="bulkImportClassId">
+        <div class="names-toolbar">
+          <div style="color:var(--text-secondary, #666); font-size:13px;">
+            💡 按序号逐个编辑，或切到「文本模式」粘贴整段名单（每行一个姓名）
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-secondary" id="bulkModeBtn" type="button">📝 文本模式</button>
+            <button class="btn btn-sm btn-secondary" id="bulkClearBtn" type="button">🗑️ 清空全部</button>
+          </div>
+        </div>
+
+        <!-- 文本模式 -->
+        <div id="bulkTextMode" class="names-mode-panel" style="display:none;">
+          <textarea class="ca-textarea names-textarea" id="bulkTextarea" placeholder="张三&#10;李四&#10;王五" style="min-height: 220px;"></textarea>
+        </div>
+
+        <!-- 列表模式（默认） -->
+        <div id="bulkListMode" class="names-mode-panel">
+          <div id="bulkListContainer" class="names-list"></div>
+          <button type="button" class="btn btn-ghost btn-block" id="bulkAddRowBtn" style="margin-top:10px;">
+            ➕ 新增一个学生
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <span id="bulkCountHint" style="color:var(--text-light, #999); font-size:13px;">共 0 人</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" onclick="closeModal('bulkImportModal')">取消</button>
+          <button class="btn btn-primary" onclick="ClassManager.confirmBulkImport()">导入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：重命名学生 -->
+  <div class="modal-overlay" id="renameStudentModal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title">✏️ 重命名学生</h3>
+        <button class="modal-close" onclick="closeModal('renameStudentModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="ca-form-group">
+          <label class="ca-form-label">学生姓名</label>
+          <input type="text" class="ca-input" id="renameStudentInput" placeholder="输入新的姓名">
+          <div class="ca-form-hint" id="renameStudentHint"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('renameStudentModal')">取消</button>
+        <button class="btn btn-primary" id="renameStudentSaveBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：补课销假 -->
+  <div class="modal-overlay" id="makeupModal">
+    <div class="modal" style="max-width: 560px;">
+      <div class="modal-header">
+        <h3 class="modal-title">🔄 补课销假 - <span id="makeupClassName"></span></h3>
+        <button class="modal-close" onclick="closeModal('makeupModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted" style="margin-bottom: 12px; font-size: 13px;">
+          <span id="makeupDateHint"></span> · 勾选已来补课的学生并确认销假
+        </p>
+        <div id="makeupStudentList" class="makeup-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('makeupModal')">取消</button>
+        <button class="btn btn-primary" id="confirmMakeupBtn">确认销假</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：评语模板管理 -->
+  <div class="modal-overlay" id="templateModal">
+    <div class="modal" style="max-width: 700px;">
+      <div class="modal-header">
+        <h3 class="modal-title">📝 评语模板管理</h3>
+        <button class="modal-close" onclick="closeModal('templateModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- 列表视图 -->
+        <div id="templateListView">
+          <div class="ca-flex-row" style="justify-content: space-between; margin-bottom: 12px;">
+            <span class="text-muted" style="font-size: 13px;">官方模板可直接使用；自定义模板可编辑、删除</span>
+            <button class="btn btn-primary btn-sm" onclick="openTemplateEditor()">➕ 新建模板</button>
+          </div>
+          <div id="templateList"></div>
+        </div>
+
+        <!-- 编辑视图 -->
+        <div id="templateEditView" style="display: none;">
+          <input type="hidden" id="tplEditId">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px;">
+            <div class="ca-form-group">
+              <label class="ca-form-label">模板名称 *</label>
+              <input type="text" class="ca-input" id="tplEditName" placeholder="如：我的低年级数学模板">
+            </div>
+            <div class="ca-form-group">
+              <label class="ca-form-label">适用学科</label>
+              <select class="ca-select" id="tplEditSubject">
+                <option value="general">通用</option>
+                <option value="math">数学</option>
+                <option value="chinese">语文</option>
+                <option value="english">英语</option>
+                <option value="coding">少儿编程</option>
+                <option value="science">科学</option>
+              </select>
+            </div>
+            <div class="ca-form-group">
+              <label class="ca-form-label">适用学段</label>
+              <select class="ca-select" id="tplEditAudience">
+                <option value="kindergarten">幼儿园</option>
+                <option value="primary-low">小学低年级</option>
+                <option value="primary-high">小学高年级</option>
+                <option value="junior">初中</option>
+                <option value="senior">高中</option>
+              </select>
+            </div>
+            <div class="ca-form-group">
+              <label class="ca-form-label">模板结构</label>
+              <select class="ca-select" id="tplEditStructure">
+                <option value="fixed">固定句式</option>
+                <option value="paragraph">分段落</option>
+              </select>
+            </div>
+          </div>
+          <div class="ca-form-group">
+            <label class="ca-form-label">模板内容 *（支持关键词）</label>
+            <textarea class="ca-textarea" id="tplEditContent" style="min-height: 170px; font-family: Consolas, 'Courier New', monospace; line-height: 1.7;"></textarea>
+          </div>
+          <div class="ca-form-hint">
+            可用关键词：
+            <code>{{学生姓名}}</code> <code>{{亮点标签}}</code> <code>{{成长点标签}}</code>
+            <code>{{成长建议}}</code> <code>{{所有标签}}</code> <code>{{思维目标}}</code> <code>{{学科}}</code>
+            <br>细分标签：<code>{{表现标签}}</code> <code>{{能力标签}}</code> <code>{{习惯标签}}</code>
+            <code>{{态度标签}}</code> <code>{{性格标签}}</code> <code>{{进步标签}}</code>
+            <br>某类标签未选择时，生成时自动使用兜底语，不会出现占位符残留。
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" id="templateListFooter">
+        <button class="btn btn-secondary" onclick="closeModal('templateModal')">关闭</button>
+      </div>
+      <div class="modal-footer" id="templateEditFooter" style="display: none;">
+        <button class="btn btn-secondary" onclick="showTemplateList()">返回列表</button>
+        <button class="btn btn-primary" onclick="saveTemplateEdit()">保存模板</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：AI 设置 -->
+  <div class="modal-overlay" id="aiConfigModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ AI 设置</h3>
+        <button class="modal-close" onclick="closeModal('aiConfigModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="ca-form-group" style="margin-bottom: 8px;">
+          <label class="ca-form-label">AI 来源</label>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <label id="aiModePlatformLabel" style="flex: 1; min-width: 140px; padding: 10px 12px; border: 1px solid var(--color-border-secondary, #ccc); border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: border-color .15s, background .15s;">
+              <input type="radio" name="aiMode" value="platform" id="aiModePlatform" style="margin: 0;">
+              <span style="line-height: 1.4;">
+                <div style="font-weight: 600; font-size: 14px;">平台默认 AI</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">已配置，无需密钥</div>
+              </span>
+            </label>
+            <label id="aiModeCustomLabel" style="flex: 1; min-width: 140px; padding: 10px 12px; border: 1px solid var(--color-border-secondary, #ccc); border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: border-color .15s, background .15s;">
+              <input type="radio" name="aiMode" value="custom" id="aiModeCustom" style="margin: 0;">
+              <span style="line-height: 1.4;">
+                <div style="font-weight: 600; font-size: 14px;">高级：使用自己的 Key</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">自定义服务商</div>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 平台默认 AI 状态 -->
+        <div id="aiPlatformInfo" style="display: none; margin-bottom: 14px;">
+          <div style="padding: 12px 14px; background: var(--color-background-secondary, #f6f6f6); border-radius: 8px; border: 1px solid var(--color-border-tertiary, #e5e5e5);">
+            <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">
+              <span id="aiPlatformStatusIcon">✅</span>
+              <span id="aiPlatformStatusText" style="margin-left: 4px;">平台 AI 可用</span>
+            </div>
+            <div style="font-size: 13px; color: var(--text-secondary);">
+              模型：<code id="aiPlatformModel">glm-4.7-flash</code>
+              <span id="aiPlatformWarning" style="display: none; color: var(--danger); margin-left: 10px;">（未在代码里配置密钥，暂不可用）</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 自定义 AI 配置区 -->
+        <div id="aiCustomConfigArea">
+          <p class="text-muted" style="font-size: 13px; margin-bottom: 14px;">
+            仅当你拥有自己的 OpenAI / 智谱 / DeepSeek 等 API Key 时才使用此模式。
+            <strong style="color: var(--danger, #993C1D);">请勿把平台统一密钥填在这里</strong>，否则会在本机浏览器中留下可被他人复制的记录。
+          </p>
+          <div class="ca-form-group">
+            <label class="ca-form-label">快捷选择服务商</label>
+            <div id="aiProviderRow" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 2px;"></div>
+            <div id="aiProviderTip" role="status" aria-live="polite"></div>
+            <div class="ca-form-hint">选完通常只需填密钥。智谱 GLM 提供长期免费的 glm-4.7-flash</div>
+          </div>
+          <div class="ca-form-group">
+            <label class="ca-form-label">接口地址（Base URL）</label>
+            <input type="text" class="ca-input" id="aiBaseUrl" placeholder="https://open.bigmodel.cn/api/paas/v4">
+            <div class="ca-form-hint">末尾不要带斜杠，系统会自动拼接 /chat/completions</div>
+          </div>
+          <div class="ca-form-group">
+            <label class="ca-form-label">API 密钥 *</label>
+            <input type="password" class="ca-input" id="aiApiKey" placeholder="sk-...">
+          </div>
+          <div class="ca-form-group">
+            <label class="ca-form-label">模型名称 *</label>
+            <div class="ca-model-picker">
+              <button type="button" class="ca-model-trigger" id="aiModelTrigger" aria-haspopup="listbox"></button>
+              <div class="ca-model-panel" id="aiModelPanel" style="display: none;">
+                <div class="ca-model-search">
+                  <input type="text" id="aiModelSearch" placeholder="搜索模型：glm / 免费 / 视觉 / deepseek…" autocomplete="off">
+                </div>
+                <div class="ca-model-list" id="aiModelList" role="listbox"></div>
+              </div>
+              <select class="ca-select ca-select--ghost" id="aiModel" aria-hidden="true" tabindex="-1">
+              <optgroup label="⭐ 推荐（免费 / 性价比）">
+                <option value="glm-4.7-flash" data-url="https://open.bigmodel.cn/api/paas/v4" selected>glm-4.7-flash（智谱·免费·默认）</option>
+                <option value="glm-4.5-flash" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.5-flash（智谱·免费·即将下线）</option>
+                <option value="qwen3-coder-flash" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-coder-flash（通义·编程·免费）</option>
+                <option value="deepseek-v4-flash" data-url="https://api.deepseek.com">deepseek-v4-flash（DeepSeek·便宜·Agent 强化）</option>
+              </optgroup>
+              <optgroup label="智谱 GLM（国内·中文友好）">
+                <option value="glm-5.3" data-url="https://open.bigmodel.cn/api/paas/v4">glm-5.3（2026-06 旗舰·编程最强）</option>
+                <option value="glm-5.3-flash" data-url="https://open.bigmodel.cn/api/paas/v4">glm-5.3-flash（旗舰·快）</option>
+                <option value="glm-5.2" data-url="https://open.bigmodel.cn/api/paas/v4">glm-5.2（开源旗舰·1M 上下文）</option>
+                <option value="glm-5.1" data-url="https://open.bigmodel.cn/api/paas/v4">glm-5.1（长程任务·自主 8 小时）</option>
+                <option value="glm-5-turbo" data-url="https://open.bigmodel.cn/api/paas/v4">glm-5-turbo（性价比）</option>
+                <option value="glm-4.7-flashx" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.7-flashx（轻量高速）</option>
+                <option value="glm-4.7" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.7（推荐·平衡）</option>
+                <option value="glm-4.6" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.6（编码·推荐）</option>
+                <option value="glm-4.6v" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4.6v（视觉·免费·128K）</option>
+                <option value="glm-4-long" data-url="https://open.bigmodel.cn/api/paas/v4">glm-4-long（1M 超长上下文）</option>
+              </optgroup>
+              <optgroup label="OpenAI">
+                <option value="gpt-5.6-sol" data-url="https://api.openai.com/v1">gpt-5.6-sol（2026-07·推理旗舰）</option>
+                <option value="gpt-5.5" data-url="https://api.openai.com/v1">gpt-5.5（2026-04 旗舰）</option>
+                <option value="gpt-5" data-url="https://api.openai.com/v1">gpt-5（2026-02 旗舰）</option>
+                <option value="gpt-5-mini" data-url="https://api.openai.com/v1">gpt-5-mini（推荐·性价比）</option>
+                <option value="gpt-5-nano" data-url="https://api.openai.com/v1">gpt-5-nano（极便宜）</option>
+                <option value="gpt-5-chat-latest" data-url="https://api.openai.com/v1">gpt-5-chat-latest（ChatGPT 同款）</option>
+                <option value="gpt-4.1" data-url="https://api.openai.com/v1">gpt-4.1（1M 上下文）</option>
+                <option value="gpt-4.1-mini" data-url="https://api.openai.com/v1">gpt-4.1-mini（推荐·1M·便宜）</option>
+                <option value="gpt-4o" data-url="https://api.openai.com/v1">gpt-4o（多模态·经典）</option>
+                <option value="gpt-4o-mini" data-url="https://api.openai.com/v1">gpt-4o-mini（便宜·经典）</option>
+                <option value="o3" data-url="https://api.openai.com/v1">o3（推理）</option>
+                <option value="o3-pro" data-url="https://api.openai.com/v1">o3-pro（推理·最强）</option>
+                <option value="o4-mini" data-url="https://api.openai.com/v1">o4-mini（推理·快·推荐）</option>
+              </optgroup>
+              <optgroup label="DeepSeek（国内·便宜·强推理）">
+                <option value="deepseek-v4-pro" data-url="https://api.deepseek.com">deepseek-v4-pro（2026-08 旗舰·百万上下文）</option>
+                <option value="deepseek-v4-flash" data-url="https://api.deepseek.com">deepseek-v4-flash（推荐·便宜·Agent 强化）</option>
+                <option value="deepseek-chat" data-url="https://api.deepseek.com">deepseek-chat（V3.2·兼容·即将弃用）</option>
+                <option value="deepseek-reasoner" data-url="https://api.deepseek.com">deepseek-reasoner（V3.2 推理）</option>
+              </optgroup>
+              <optgroup label="通义千问 Qwen（阿里 DashScope）">
+                <option value="qwen3.8-flash" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3.8-flash（2026 最新·百万上下文）</option>
+                <option value="qwen3.7-max" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3.7-max（2026 旗舰）</option>
+                <option value="qwen3.7-plus" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3.7-plus（性价比）</option>
+                <option value="qwen3.6-plus" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3.6-plus（视觉·代码强）</option>
+                <option value="qwen3.5-plus" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3.5-plus（多模态）</option>
+                <option value="qwen3-max" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-max（旗舰·1T+ 参数）</option>
+                <option value="qwen3-max-preview" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-max-preview（新版预览）</option>
+                <option value="qwen3-coder-plus" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-coder-plus（编程·推荐）</option>
+                <option value="qwen3-coder-flash" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-coder-flash（编程·免费）</option>
+                <option value="qwen3-coder-next" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-coder-next（编程·新）</option>
+                <option value="qwen3-235b-a22b" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-235b-a22b（开源旗舰）</option>
+                <option value="qwen3-30b-a3b" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-30b-a3b（轻量）</option>
+                <option value="qwen3-next-80b-a3b-instruct" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen3-next-80b-a3b-instruct</option>
+                <option value="qwen-long" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1">qwen-long（长文本）</option>
+              </optgroup>
+              <optgroup label="Kimi（月之暗面 Moonshot）">
+                <option value="kimi-k3" data-url="https://api.moonshot.cn/v1">kimi-k3（旗舰·2.8T·1M 上下文）</option>
+                <option value="kimi-k2.6" data-url="https://api.moonshot.cn/v1">kimi-k2.6（推荐·多模态·262K·2026-04）</option>
+                <option value="kimi-k2.7-code" data-url="https://api.moonshot.cn/v1">kimi-k2.7-code（编程）</option>
+                <option value="kimi-k2.7-code-highspeed" data-url="https://api.moonshot.cn/v1">kimi-k2.7-code-highspeed（编程·快）</option>
+                <option value="kimi-k2.5" data-url="https://api.moonshot.cn/v1">kimi-k2.5（多模态·2026-01）</option>
+              </optgroup>
+              <optgroup label="Anthropic Claude（需走 OpenAI 兼容中转）">
+                <option value="claude-sonnet-5" data-url="https://api.anthropic.com/v1">claude-sonnet-5（2026-02·最新旗舰）</option>
+                <option value="claude-opus-4.6" data-url="https://api.anthropic.com/v1">claude-opus-4.6（最强·2-2026）</option>
+                <option value="claude-opus-4.5" data-url="https://api.anthropic.com/v1">claude-opus-4.5（推理旗舰）</option>
+                <option value="claude-sonnet-4.6" data-url="https://api.anthropic.com/v1">claude-sonnet-4.6（混合推理·1M）</option>
+                <option value="claude-sonnet-4.5" data-url="https://api.anthropic.com/v1">claude-sonnet-4.5（均衡·推荐）</option>
+                <option value="claude-haiku-4.5" data-url="https://api.anthropic.com/v1">claude-haiku-4.5（轻量·便宜）</option>
+              </optgroup>
+              <optgroup label="自定义">
+                <option value="__custom__">自定义模型（手输）…</option>
+              </optgroup>
+              </select>
+            </div>
+            <input type="text" class="ca-input" id="aiModelCustom" placeholder="例如：claude-sonnet-4-5、自建中转模型名" style="display:none;margin-top:8px">
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--color-border-tertiary, #e5e5e5); margin: 18px 0 14px;"></div>
+        <p class="text-muted" style="font-size: 13px; margin-bottom: 12px;">
+          下面两项决定 AI 写得像不像你。不填也能用，填了效果差别很大，填一次长期生效。
+        </p>
+        <div class="ca-form-group">
+          <label class="ca-form-label">我的要求（对生成内容的硬性规定）</label>
+          <textarea class="ca-input" id="aiExtraRules" rows="6"
+            style="min-height: 120px; resize: vertical; line-height: 1.7;"
+            placeholder="例：&#10;每段必须以「{姓名}」开头&#10;不要用「粗心」「不认真」这类词，用「再仔细一点会更好」&#10;结尾必须写一句给家长的具体建议&#10;不超过 120 字"></textarea>
+          <div class="ca-form-hint">一行一条。支持占位符：{姓名} {学段} {学科} {亮点} {成长} {目标}</div>
+        </div>
+        <div class="ca-form-group">
+          <label class="ca-form-label">参考范文（可选，推荐填）</label>
+          <textarea class="ca-input" id="aiSampleComment" rows="6"
+            style="min-height: 120px; resize: vertical; line-height: 1.7;"
+            placeholder="贴一段你满意的家长向评语，AI 会模仿它的称呼、语气和长度&#10;例：&#10;浩宇爸爸/妈妈您好，今天这节编程课上，浩宇搭建齿轮传动时特别专注，&#10;自己琢磨了很久也没放弃，这种韧劲特别棒。下次我们可以一起鼓励浩宇先画个草图再动手，&#10;效率会更高。回家后您也可以请浩宇当小老师，把今天的搭建步骤讲给您听，这样能帮他巩固得更好。"></textarea>
+          <div class="ca-form-hint">AI 只学风格不照抄内容，这是让它「写得像你」最快的一招</div>
+        </div>
+        <div id="aiTestResult" style="display: none; margin-top: 4px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="previewPromptBtn">👁 查看提示词</button>
+        <button class="btn btn-secondary" id="testAIConnBtn" style="margin-right: auto;">🔌 测试连接</button>
+        <button class="btn btn-secondary" onclick="closeModal('aiConfigModal')">取消</button>
+        <button class="btn btn-primary" id="saveAIConfigBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：查看最终提示词 -->
+  <div class="modal-overlay" id="promptPreviewModal">
+    <div class="modal" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3 class="modal-title">👁 最终发给 AI 的提示词</h3>
+        <button class="modal-close" onclick="closeModal('promptPreviewModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted" style="font-size: 13px; margin-bottom: 12px;">
+          下面就是点击生成时真正发送给 AI 的全部内容。如果结果不满意，多半是这里没说清楚。
+        </p>
+        <pre id="promptPreviewText"
+          style="white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.7;
+                 background: var(--color-background-secondary, #f6f6f6); padding: 14px;
+                 border-radius: 8px; max-height: 46vh; overflow: auto; margin: 0;"></pre>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('promptPreviewModal')">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：批量编辑评语 -->
+  <div class="modal-overlay" id="batchEditModal">
+    <div class="modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title">📝 批量编辑评语</h3>
+        <button class="modal-close" onclick="closeModal('batchEditModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="ca-form-group">
+          <label class="ca-form-label">① 统一追加到每条评语末尾（选填）</label>
+          <textarea class="ca-textarea" id="batchAppendText" placeholder="如：请家长配合督促孩子完成课后练习。" style="min-height: 60px;"></textarea>
+        </div>
+        <div class="ca-form-group">
+          <label class="ca-form-label">② 批量替换关键词（选填）</label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <input type="text" class="ca-input" id="batchFindText" placeholder="查找词">
+            <span>→</span>
+            <input type="text" class="ca-input" id="batchReplaceText" placeholder="替换为">
+          </div>
+          <div class="ca-form-hint">两种操作可同时使用；替换会应用到所有评语</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('batchEditModal')">取消</button>
+        <button class="btn btn-primary" onclick="confirmBatchEdit()">应用到全部</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：历史评语 -->
+  <div class="modal-overlay" id="historyModal">
+    <div class="modal" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3 class="modal-title">📚 已保存的评语记录</h3>
+        <button class="modal-close" onclick="closeModal('historyModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="ca-flex-row" style="margin-bottom: 12px;">
+          <select class="ca-select" id="historyClassFilter" style="max-width: 220px;" onchange="renderHistoryList()">
+            <option value="">全部班级</option>
+          </select>
+          <span class="text-muted" id="historyCountHint" style="font-size: 13px;"></span>
+        </div>
+        <div id="historyList" style="max-height: 55vh; overflow-y: auto;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('historyModal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 反馈弹窗（复用项目结构） -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedbackOptionsView">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+            欢迎提出你的想法和建议！选择一种方式联系我：
+          </p>
+          <div class="feedback-options">
+            <div class="feedback-option" id="feedbackOptionEmail">
+              <div class="feedback-option-icon">📧</div>
+              <div class="feedback-option-text">
+                <h4>发邮件给我</h4>
+                <p>查看我的邮箱地址，直接发邮件</p>
+              </div>
+            </div>
+            <div class="feedback-option" id="feedbackOptionMessage">
+              <div class="feedback-option-icon">✍️</div>
+              <div class="feedback-option-text">
+                <h4>在线留言</h4>
+                <p>填写表单留言，我会尽快查看</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="feedbackEmailView" style="display: none;">
+          <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">
+            你可以通过以下邮箱联系我：
+          </p>
+          <div class="email-display">2875902295@qq.com</div>
+        </div>
+        <div id="feedbackMessageView" style="display: none;">
+          <div class="ca-form-group">
+            <label class="ca-form-label" for="feedbackName">你的称呼（选填）</label>
+            <input type="text" class="ca-input" id="feedbackName" placeholder="怎么称呼你？">
+          </div>
+          <div class="ca-form-group">
+            <label class="ca-form-label" for="feedbackEmailInput">你的邮箱（选填，方便我回复）</label>
+            <input type="email" class="ca-input" id="feedbackEmailInput" placeholder="your@email.com">
+          </div>
+          <div class="ca-form-group">
+            <label class="ca-form-label" for="feedbackMessageText">留言内容 *</label>
+            <textarea class="ca-textarea" id="feedbackMessageText" placeholder="说说你的想法、建议或者遇到的问题..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="submitFeedback">提交留言</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用输入弹窗（替代浏览器原生 prompt，居中显示） -->
+  <div class="modal-overlay" id="textPromptModal">
+    <div class="modal modal--sm">
+      <div class="modal-header">
+        <h3 id="textPromptTitle">请输入</h3>
+        <button class="modal-close" id="textPromptClose" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="ca-input" id="textPromptInput" placeholder="请输入内容" maxlength="50" autocomplete="off">
+        <p class="ca-prompt-hint" id="textPromptHint" style="display:none;"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="textPromptCancel" type="button">取消</button>
+        <button class="btn btn-primary" id="textPromptOk" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：统计明细 -->
+  <div class="modal-overlay" id="statDetailModal">
+    <div class="modal" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="statDetailTitle">明细</h3>
+        <button class="modal-close" onclick="closeModal('statDetailModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="statDetailBody" style="max-height: 60vh; overflow-y: auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 项目基础脚本 -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/supabase.js?v=2026sep01-45"></script>
+  <script src="../../js/auth.js?v=2026sep03-1"></script>
+  <script src="../../js/app.js?v=2026sep01-45"></script>
+  <!-- 工具脚本 -->
+  <script src="js/storage.js?v=9"></script>
+  <script src="js/sync.js?v=1"></script>
+  <script src="js/sync-bridge.js?v=1"></script>
+  <script src="js/auth-check.js?v=6"></script>
+  <script src="js/schedule-parser.js?v=7"></script>
+  <script src="js/class-manager.js?v=6"></script>
+  <script src="js/template-engine.js?v=7"></script>
+  <script src="js/ai.js?v=13"></script>
+  <script src="js/app.js?v=26"></script>
+
+  <script src="../../js/page-loader.js?v=1" defer></script>
+</body>
+</html>

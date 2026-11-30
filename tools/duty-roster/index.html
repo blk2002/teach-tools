@@ -1,0 +1,293 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>值日表生成器 - TeachTools</title>
+  <link rel="stylesheet" href="../../css/style.css?v=42">
+  <link rel="stylesheet" href="style.css?v=29">
+</head>
+<body>
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__inner">
+      <div class="page-loader__spinner" aria-hidden="true"></div>
+      <img class="page-loader__avatar" src="../../assets/avatar.jpg" alt="路宽">
+      <div class="page-loader__name">路宽</div>
+      <div class="page-loader__bio">我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。</div>
+    </div>
+  </div>
+
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏 -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <!-- 侧边栏收起/展开按钮（放在 sidebar 内部，常驻可见，不依赖 top-nav） -->
+      <button class="sidebar-toggle" id="sidebarToggle" title="收起/展开侧边栏">◀</button>
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="../../assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item">
+          <span class="contact-icon">🔗</span>
+          <span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback>
+          💬 提建议 / 联系我
+        </button>
+        <div class="copyright">
+          © 2026 TeachTools<br>Made with ♥ by 你
+        </div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标：sidebar 被响应式 translate 隐藏时，从屏幕最左侧点出 sidebar -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">
+      ☰
+    </button>
+
+    <main class="main-content">
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="../../index.html" class="btn btn-secondary btn-sm">← 返回工具箱</a>
+          <span style="margin-left: 16px; font-weight: 600; color: var(--text-primary);">🧹 值日表生成器</span>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser"></span>
+          <button class="btn-logout" id="pg_logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- 工具栏（仅桌面端显示） -->
+        <div class="card dr-toolbar dr-toolbar--desktop">
+          <div class="dr-toolbar-group">
+            <span style="font-size:13px; color:var(--text-secondary); margin-right:8px;">合并操作：</span>
+            <button class="btn btn-sm btn-secondary" id="mergeBtn" title="先在表格上拖动选择相邻单元格，然后点击合并">🔗 合并选中单元格</button>
+            <button class="btn btn-sm btn-secondary" id="unmergeBtn" title="选中已合并的单元格点击取消合并">✂️ 取消合并</button>
+            <button class="btn btn-sm btn-secondary" id="clearSelectionBtn">⬜ 清除选区</button>
+            <span style="margin-left:16px;">|</span>
+            <button class="btn btn-sm btn-secondary" id="addPostBtn">➕ 新增岗位</button>
+            <button class="btn btn-sm btn-danger" id="resetDataBtn" title="重置所有岗位和值日安排">🗑️ 重置全部</button>
+          </div>
+          <div class="dr-toolbar-group">
+            <button class="btn btn-sm btn-secondary" id="exportPdfBtn">📄 导出 PDF</button>
+            <button class="btn btn-sm btn-secondary" id="exportExcelBtn">📊 导出 Excel</button>
+          </div>
+        </div>
+
+        <!-- 选区提示（仅桌面端） -->
+        <div class="dr-selection-hint" id="selectionHint" style="display:none;">
+          已选中区域：<span id="selectionRange"></span> &nbsp;•&nbsp; 点击 <b>"🔗 合并选中单元格"</b> 进行合并，或点击空白处取消
+        </div>
+
+        <!-- 移动端 Tab 切换 -->
+        <div class="dr-mobile-tabs" id="mobileTabs">
+          <button class="dr-mobile-tab active" data-tab="names" type="button">👥 学生名单</button>
+          <button class="dr-mobile-tab" data-tab="table" type="button">📋 值日表</button>
+        </div>
+
+        <!-- 移动端操作提示 -->
+        <div class="dr-mobile-hint" id="mobileHint">
+          点选学生后，切换到"值日表"Tab，点击空单元格分配。
+        </div>
+
+        <!-- 工作区：左名单 + 右表格 -->
+        <div class="dr-workspace" id="drWorkspace" data-active-tab="names">
+
+          <div class="card dr-panel sp-panel dr-mobile-panel dr-mobile-panel--names" id="studentPanel">
+            <div class="card-header sp-panel-header">
+              <div class="sp-panel-title-row">
+                <span class="sp-panel-title">👥 学生名单</span>
+                <span id="namesTotalBadge" class="sp-total-badge">共 0 人</span>
+              </div>
+              <div class="sp-panel-actions">
+                <button class="btn btn-sm btn-secondary btn-toggle" id="toggleShowNumberBtn" title="在名单卡片和值日表中显示学号（1、2、3…）" aria-pressed="false">
+                  <span class="toggle-dot"></span>🔢 号数
+                </button>
+                <button class="btn btn-sm btn-secondary btn-toggle" id="toggleShowAllBtn" title="开启后名单面板同时显示已分配值日的学生（灰色底、不可拖拽）" aria-pressed="false">
+                  <span class="toggle-dot"></span>📋 已分配
+                </button>
+                <button class="btn btn-sm btn-secondary" id="editNamesBtn">✏️ 编辑</button>
+                <button class="btn btn-sm btn-secondary" id="importExcelBtn" title="从 Excel 导入（自动识别姓名列）">📥 导入</button>
+                <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display:none;">
+              </div>
+            </div>
+            <div class="card-body sp-student-list" id="studentList">
+              <div class="sp-empty-hint">点击"编辑名单"添加学生</div>
+            </div>
+            <div class="card-footer sp-student-footer">
+              <span id="unassignedCount">待分配：0 人</span>
+              <span id="assignedCount">已上岗：0 人</span>
+            </div>
+          </div>
+
+          <div class="card dr-table-wrap dr-mobile-panel dr-mobile-panel--table" id="tableWrap">
+            <div class="dr-mobile-table-status" id="mobileTableStatus">
+              <span id="mobileSelectedStatus">未选择学生</span>
+              <span class="dr-mobile-swipe-hint">左右滑动看全表</span>
+            </div>
+            <div class="dr-table-scroll">
+              <table class="duty-table" id="dutyTable">
+                <!-- 表头/表体由 JS 渲染 -->
+              </table>
+            </div>
+            <div class="dr-table-hint dr-table-hint--desktop">
+              💡 把左侧学生卡片拖到表格里；一个单元格可以拖入多个学生；在表格上<b>按住鼠标拖动选中区域</b>可合并单元格
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 移动端底部固定操作栏 -->
+        <div class="dr-mobile-actions" id="mobileActions">
+          <button class="dr-mobile-action" id="mobileImportBtn" type="button">📥 导入</button>
+          <button class="dr-mobile-action" id="mobileEditNamesBtn" type="button">✏️ 编辑名单</button>
+          <button class="dr-mobile-action" id="mobileAddPostBtn" type="button">➕ 新增岗位</button>
+          <button class="dr-mobile-action dr-mobile-action--more" id="mobileMoreBtn" type="button">⋮ 更多</button>
+        </div>
+
+        <!-- 移动端更多菜单 -->
+        <div class="dr-more-menu" id="moreMenu" style="display:none;">
+          <div class="dr-more-menu-item" id="mobileMergeBtn" type="button">🔗 合并</div>
+          <div class="dr-more-menu-item" id="mobileUnmergeBtn" type="button">✂️ 取消合并</div>
+          <div class="dr-more-menu-item" id="mobileResetBtn" type="button">🗑️ 重置全部</div>
+          <div class="dr-more-menu-item" id="mobileExportPdfBtn" type="button">📄 导出 PDF</div>
+          <div class="dr-more-menu-item" id="mobileExportExcelBtn" type="button">📊 导出 Excel</div>
+        </div>
+        <div class="dr-more-menu-backdrop" id="moreMenuBackdrop" style="display:none;"></div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- 编辑名单弹窗 -->
+  <div class="modal-overlay" id="namesModal">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-header">
+        <h3>✏️ 编辑学生名单</h3>
+        <button class="modal-close" data-close-names>&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- 两种模式切换 + 粘贴区 -->
+        <div class="names-modal-toolbar">
+          <div style="color:var(--text-secondary); font-size:13px;">
+            💡 按号数逐个编辑，或切到「文本模式」粘贴整段名单（每行一个姓名）
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-secondary" id="switchNamesModeBtn" type="button">📝 文本模式</button>
+            <button class="btn btn-sm btn-secondary" id="clearAllNamesBtn" type="button">🗑️ 清空全部</button>
+          </div>
+        </div>
+
+        <!-- 文本模式：隐藏默认，切换时显示 -->
+        <div id="namesTextMode" class="names-mode-panel" style="display:none;">
+          <textarea id="namesTextarea" placeholder="张三&#10;李四&#10;王五" style="min-height: 260px;"></textarea>
+          <p style="color:var(--text-secondary); font-size:12px; margin-top:6px;">
+            保存后会自动按顺序生成号数。
+          </p>
+        </div>
+
+        <!-- 列表模式（默认） -->
+        <div id="namesListMode" class="names-mode-panel">
+          <div id="namesListContainer" class="names-list"></div>
+          <button type="button" class="btn btn-ghost btn-block" id="addNameRowBtn" style="margin-top:10px;">
+            ➕ 新增一个学生
+          </button>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <span id="namesCountHint" style="color:var(--text-muted); font-size:13px;">共 0 人</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" data-close-names>取消</button>
+          <button class="btn btn-primary" id="saveNamesBtn">保存名单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 反馈弹窗 -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedbackOptionsView">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+            欢迎提出你的想法和建议！选择一种方式联系我：
+          </p>
+          <div class="feedback-options">
+            <div class="feedback-option" id="feedbackOptionEmail">
+              <div class="feedback-option-icon">📧</div>
+              <div class="feedback-option-text">
+                <h4>发邮件给我</h4>
+                <p>查看我的邮箱地址，直接发邮件</p>
+              </div>
+            </div>
+            <div class="feedback-option" id="feedbackOptionMessage">
+              <div class="feedback-option-icon">✍️</div>
+              <div class="feedback-option-text">
+                <h4>在线留言</h4>
+                <p>填写表单留言，我会尽快查看</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="feedbackEmailView" style="display: none;">
+          <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">
+            你可以通过以下邮箱联系我：
+          </p>
+          <div class="email-display">2875902295@qq.com</div>
+        </div>
+        <div id="feedbackMessageView" style="display: none;">
+          <div class="form-group">
+            <label for="feedbackName">你的称呼（选填）</label>
+            <input type="text" id="feedbackName" placeholder="怎么称呼你？">
+          </div>
+          <div class="form-group">
+            <label for="feedbackEmailInput">你的邮箱（选填，方便我回复）</label>
+            <input type="email" id="feedbackEmailInput" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label for="feedbackMessageText">留言内容 *</label>
+            <textarea id="feedbackMessageText" placeholder="说说你的想法、建议或者遇到的问题..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="submitFeedback">提交留言</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导出库 -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/supabase.js?v=2026sep01-43"></script>
+  <script src="../../js/auth.js?v=2026sep03-1"></script>
+  <script src="../../js/app.js?v=2026sep01-43"></script>
+  <script src="script.js?v=2026sep07-2"></script>
+
+  <script src="../../js/page-loader.js?v=1" defer></script>
+</body>
+</html>

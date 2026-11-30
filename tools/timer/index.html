@@ -1,0 +1,203 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课堂计时器 - TeachTools</title>
+  <link rel="stylesheet" href="../../css/style.css?v=42">
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__inner">
+      <div class="page-loader__spinner" aria-hidden="true"></div>
+      <img class="page-loader__avatar" src="../../assets/avatar.jpg" alt="路宽">
+      <div class="page-loader__name">路宽</div>
+      <div class="page-loader__bio">我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。</div>
+    </div>
+  </div>
+
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏（和首页保持一致） -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <button class="sidebar-toggle" id="sidebarToggle" title="收起/展开侧边栏">◀</button>
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="../../assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item"><span class="contact-icon">🔗</span><span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span></div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback="">💬 提建议 / 联系我</button>
+        <div class="copyright">© 2026 TeachTools<br>Made with ♥ by 你</div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标 -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">☰</button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航 -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="../../index.html" class="btn btn-secondary btn-sm">← 返回工具箱</a>
+          <span style="margin-left: 16px; font-weight: 600; color: var(--text-primary);">⏱️ 课堂计时器</span>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser"></span>
+          <button class="btn-logout" id="pg_logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- 工具栏 -->
+        <div class="card tm-toolbar">
+          <div class="tm-mode-tabs">
+            <button class="tm-mode-tab active" data-mode="countdown">⏳ 倒计时</button>
+            <button class="tm-mode-tab" data-mode="stopwatch">⏱️ 正计时</button>
+          </div>
+          <div class="tm-toolbar-group">
+            <button class="btn btn-sm btn-secondary btn-toggle" id="toggleSoundBtn" title="倒计时结束时播放提示音" aria-pressed="true">
+              <span class="toggle-dot"></span>🔊 声音
+            </button>
+            <button class="btn btn-sm btn-secondary" id="fullscreenBtn" title="进入全屏模式（按 Esc 退出）">⛶ 全屏</button>
+          </div>
+        </div>
+
+        <!-- 计时主区域 -->
+        <div class="card tm-main">
+
+          <!-- 大号时间显示 -->
+          <div class="tm-display" id="tmDisplay">
+            <span class="tm-digit" id="tmHours">00</span>
+            <span class="tm-colon">:</span>
+            <span class="tm-digit" id="tmMinutes">00</span>
+            <span class="tm-colon">:</span>
+            <span class="tm-digit" id="tmSeconds">00</span>
+          </div>
+
+          <!-- 倒计时：预设快捷时间 -->
+          <div class="tm-presets" id="tmPresets">
+            <button class="tm-preset" data-sec="60">1 分</button>
+            <button class="tm-preset" data-sec="180">3 分</button>
+            <button class="tm-preset" data-sec="300">5 分</button>
+            <button class="tm-preset" data-sec="600">10 分</button>
+            <button class="tm-preset" data-sec="900">15 分</button>
+            <button class="tm-preset" data-sec="1800">30 分</button>
+          </div>
+
+          <!-- 倒计时：自定义输入 -->
+          <div class="tm-custom" id="tmCustom">
+            <span class="tm-custom-label">自定义：</span>
+            <div class="tm-custom-inputs">
+              <div class="tm-custom-item">
+                <input type="number" id="inputH" min="0" max="99" value="0">
+                <span>时</span>
+              </div>
+              <span class="tm-custom-sep">:</span>
+              <div class="tm-custom-item">
+                <input type="number" id="inputM" min="0" max="59" value="5">
+                <span>分</span>
+              </div>
+              <span class="tm-custom-sep">:</span>
+              <div class="tm-custom-item">
+                <input type="number" id="inputS" min="0" max="59" value="0">
+                <span>秒</span>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-secondary" id="applyCustomBtn">设定</button>
+          </div>
+
+          <!-- 控制按钮 -->
+          <div class="tm-controls">
+            <button class="btn btn-primary btn-lg tm-btn-main" id="startBtn">▶ 开始</button>
+            <button class="btn btn-secondary btn-lg tm-btn-side" id="resetBtn">↺ 重置</button>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- 反馈弹窗（复用模板结构） -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedbackOptionsView">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+            欢迎提出你的想法和建议！选择一种方式联系我：
+          </p>
+          <div class="feedback-options">
+            <div class="feedback-option" id="feedbackOptionEmail">
+              <div class="feedback-option-icon">📧</div>
+              <div class="feedback-option-text">
+                <h4>发邮件给我</h4>
+                <p>查看我的邮箱地址，直接发邮件</p>
+              </div>
+            </div>
+            <div class="feedback-option" id="feedbackOptionMessage">
+              <div class="feedback-option-icon">✍️</div>
+              <div class="feedback-option-text">
+                <h4>在线留言</h4>
+                <p>填写表单留言，我会尽快查看</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="feedbackEmailView" style="display: none;">
+          <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">
+            你可以通过以下邮箱联系我：
+          </p>
+          <div class="email-display">2875902295@qq.com</div>
+        </div>
+        <div id="feedbackMessageView" style="display: none;">
+          <div class="form-group">
+            <label for="feedbackName">你的称呼（选填）</label>
+            <input type="text" id="feedbackName" placeholder="怎么称呼你？">
+          </div>
+          <div class="form-group">
+            <label for="feedbackEmailInput">你的邮箱（选填，方便我回复）</label>
+            <input type="email" id="feedbackEmailInput" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label for="feedbackMessageText">留言内容 *</label>
+            <textarea id="feedbackMessageText" placeholder="说说你的想法、建议或者遇到的问题..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="submitFeedback">提交留言</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 项目基础脚本 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/supabase.js?v=2026sep01-45"></script>
+  <script src="../../js/auth.js?v=2026sep03-1"></script>
+  <script src="../../js/app.js?v=2026sep01-45"></script>
+  <!-- 工具脚本 -->
+  <script src="script.js?v=2026sep01-45"></script>
+
+  <script src="../../js/page-loader.js?v=1" defer></script>
+</body>
+</html>

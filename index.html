@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeachTools - 教师工具箱</title>
+  <link rel="stylesheet" href="/css/style.css?v=42">
+</head>
+<body>
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__inner">
+      <div class="page-loader__spinner" aria-hidden="true"></div>
+      <img class="page-loader__avatar" src="/assets/avatar.jpg" alt="路宽">
+      <div class="page-loader__name">路宽</div>
+      <div class="page-loader__bio">我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。</div>
+    </div>
+  </div>
+
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏（locked：本页永远展开，不允许收起） -->
+    <aside class="sidebar" id="sidebar" data-sidebar-mode="locked">
+
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="/assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name" style="position: relative;">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag" style="position: relative;">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio" style="position: relative;">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item">
+          <span class="contact-icon">🔗</span>
+          <span><a href="https://github.com/blk2002" target="_blank" style="position: relative;">GitHub 主页</a></span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback="">💬 提建议 / 联系我</button>
+        <div class="copyright">
+          © 2026 TeachTools<br>Made with ♥ by 你
+        </div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标 -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">☰</button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航（登录/未登录都显示 —— 显示身份/按钮文案根据 authLevel 变） -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <span class="nav-logo">🧰 TeachTools</span>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser"></span>
+          <a href="/profile.html" class="btn-admin" id="pg_profileLink" style="display:none;">👤 个人中心</a>
+          <a href="/admin.html" class="btn-admin" id="pg_adminLink" style="display:none;">⚙️ 用户管理</a>
+          <button class="btn-logout" id="pg_logout" data-auth-action="logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- 欢迎区（未登录 / 审核中用户可见：引导用户去 login.html 登录） -->
+        <section class="home-hero" id="homeHero" style="display: none;">
+          <!-- 手机端个人条：仅在 @media(max-width:768px) 内显示，桌面端始终隐藏 -->
+          <div class="home-owner-strip">
+            <div class="home-owner-strip__avatar home-owner-strip__avatar--img"><img src="/assets/avatar.jpg" alt="路宽的头像"></div>
+            <div class="home-owner-strip__meta">
+              <div class="home-owner-strip__name">路宽</div>
+              <div class="home-owner-strip__tagline">多学肯学好学</div>
+            </div>
+            <a class="home-owner-strip__link" href="https://github.com/blk2002" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+          <div class="home-hero__card">
+            <h1 class="home-hero__title">欢迎使用 TeachTools 👋</h1>
+            <p class="home-hero__sub">
+              专注教学场景的工具箱。<b>所有教学工具无需登录即可使用</b> ✨<br>
+              如需留言或邮箱联系，请先使用 QQ 邮箱注册账号并通过审核。
+            </p>
+            <div class="home-hero__btns">
+              <a href="/login.html?tab=login" class="btn btn-primary" id="heroLoginBtn">🔑 登录</a>
+              <a href="/login.html?tab=register" class="btn btn-secondary" id="heroRegisterBtn">📝 注册</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 登录后仪表盘（approved/admin 可见：用户信息 + 日历 + 黄历 + 时钟 + 天气 + 互动玩偶） -->
+        <section class="home-dashboard" id="homeDashboard" style="display: block;">
+          <div class="dash-layout">
+
+          <div class="dash-card" style="position: relative;">
+
+            <!-- 头部：用户信息 + 实时时钟 -->
+            <div class="dash-header">
+              <div class="dash-user">
+                <span class="dash-avatar">👩‍🏫</span>
+                <div class="dash-user__text">
+                  <div class="dash-welcome" id="dashWelcome">欢迎回来</div>
+                  <div class="dash-tagline" id="dashTagline"></div>
+                </div>
+                <span class="dash-badge-admin" id="dashAdminBadge" style="display: inline-flex;">🛡️ 管理员</span>
+              </div>
+              <div class="dash-clock">
+                <div class="dash-clock__time" id="dashTime">05:29:45</div>
+                <div class="dash-clock__date" id="dashDate">2026 年 9 月 2 日 · 星期三</div>
+              </div>
+              <!-- 手机端动作行：GitHub 主页 + 联系我（默认隐藏，仅 @media(max-width:640px) 显示）
+                   「联系我」带 btn-feedback 类，复用全站反馈弹窗，零新增 JS -->
+              <div class="dash-actions">
+                <a class="dash-action dash-action--gh" href="https://github.com/blk2002" target="_blank" rel="noopener">GitHub 主页</a>
+                <button class="dash-action dash-action--feedback btn-feedback" type="button">联系我</button>
+              </div>
+            </div>
+
+            <!-- 主体：左列（日历 + 黄历）/ 右列（天气） -->
+            <div class="dash-grid">
+
+              <!-- 左列：日历 + 黄历 -->
+              <div class="dash-col-left">
+
+                <!-- 日历 -->
+                <div class="dash-panel dash-panel--cal">
+                  <div class="dash-panel__title">
+                    <button class="dash-cal-nav" id="dashCalPrev" title="上个月">‹</button>
+                    <span id="dashCalTitle">2026 年 9 月</span>
+                    <button class="dash-cal-nav" id="dashCalNext" title="下个月">›</button>
+                    <!-- 手机端时钟：header 的时钟位被按钮行占用，时间小字挂到月份右侧（默认隐藏） -->
+                    <span class="dash-cal-clock" id="dashCalClock"></span>
+                  </div>
+                  <div class="dash-cal-week">
+                    <span class="dash-cal-wd dash-cal-wd--we">日</span>
+                    <span class="dash-cal-wd">一</span>
+                    <span class="dash-cal-wd">二</span>
+                    <span class="dash-cal-wd">三</span>
+                    <span class="dash-cal-wd">四</span>
+                    <span class="dash-cal-wd">五</span>
+                    <span class="dash-cal-wd dash-cal-wd--we">六</span>
+                  </div>
+                  <div class="dash-cal-grid" id="dashCalGrid"><span class="dash-cal-cell dash-cal-cell--empty"></span><span class="dash-cal-cell dash-cal-cell--empty"></span><span class="dash-cal-cell">1</span><span class="dash-cal-cell dash-cal-cell--today">2</span><span class="dash-cal-cell">3</span><span class="dash-cal-cell">4</span><span class="dash-cal-cell dash-cal-cell--weekend">5</span><span class="dash-cal-cell dash-cal-cell--weekend">6</span><span class="dash-cal-cell">7</span><span class="dash-cal-cell">8</span><span class="dash-cal-cell">9</span><span class="dash-cal-cell">10</span><span class="dash-cal-cell">11</span><span class="dash-cal-cell dash-cal-cell--weekend">12</span><span class="dash-cal-cell dash-cal-cell--weekend">13</span><span class="dash-cal-cell">14</span><span class="dash-cal-cell">15</span><span class="dash-cal-cell">16</span><span class="dash-cal-cell">17</span><span class="dash-cal-cell">18</span><span class="dash-cal-cell dash-cal-cell--weekend">19</span><span class="dash-cal-cell dash-cal-cell--weekend">20</span><span class="dash-cal-cell">21</span><span class="dash-cal-cell">22</span><span class="dash-cal-cell">23</span><span class="dash-cal-cell">24</span><span class="dash-cal-cell">25</span><span class="dash-cal-cell dash-cal-cell--weekend">26</span><span class="dash-cal-cell dash-cal-cell--weekend">27</span><span class="dash-cal-cell">28</span><span class="dash-cal-cell">29</span><span class="dash-cal-cell">30</span></div>
+                </div>
+
+                <!-- 黄历（日历下方空白区） -->
+                <div class="dash-panel dash-panel--almanac">
+                  <div class="dash-panel__title">🏮 今日黄历</div>
+                  <div class="dash-almanac" id="dashAlmanacBody"><div class="dash-almanac__date">农历 七月廿一</div><div class="dash-almanac__year">丙午年 · 马年</div><div class="dash-almanac__rows"><div class="dash-almanac__row dash-almanac__row--yi"><b>宜</b>批改作业 · 早点下班 · 备课</div><div class="dash-almanac__row dash-almanac__row--ji"><b>忌</b>不吃早饭 · 熬夜</div></div></div>
+                </div>
+
+              </div>
+
+              <!-- 天气 -->
+              <div class="dash-panel dash-panel--weather">
+                <div class="dash-panel__title dash-panel__title--weather">
+                  <span id="dashCityName">📍 厦门</span>
+                  <button class="dash-city-change" id="dashCityChange" title="更换城市">🔄 切换城市</button>
+                </div>
+                <div class="dash-weather-now" id="dashWeatherNow">
+                  <!-- 手机端紧凑行：城市 · 天气描述；桌面端隐藏 -->
+                  <div class="dash-wn__compact">
+                    <span class="dash-wn__city" id="dashWeatherCity">武汉</span>
+                    <span class="dash-wn__desc" id="dashWeatherCompactDesc">大晴</span>
+                  </div>
+                  <!-- 手机端温度范围：今天 23° ~ 35°；桌面端隐藏 -->
+                  <div class="dash-weather-range" id="dashWeatherRange">今天 23° ~ 35°</div>
+                  <!-- 桌面端完整当前天气：大图标 + 温度 + 体感/湿度/风 -->
+                  <div class="dash-wn__main"><span class="dash-wn__icon">🌦️</span><span class="dash-wn__temp">25°</span></div>
+                  <div class="dash-wn__meta">体感 29° · 湿度 96% · 风 17 km/h</div>
+                </div>
+                <div class="dash-weather-summary" id="dashWeatherSummary">今天雷阵雨，25° ~ 27°，最大降水概率 100%；日出 05:49，日落 18:25。</div>
+                <div class="dash-weather-alert" id="dashWeatherAlert">🌧️ 现在就有小毛毛雨，出门记得带伞～</div>
+                <div class="dash-weather-hours" id="dashWeatherHours"><div class="dash-wh-chip"><div class="dash-wh-chip__time">05时</div><div class="dash-wh-chip__icon">🌦️</div><div class="dash-wh-chip__temp">25°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">82%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">06时</div><div class="dash-wh-chip__icon">🌦️</div><div class="dash-wh-chip__temp">25°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">84%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">07时</div><div class="dash-wh-chip__icon">🌦️</div><div class="dash-wh-chip__temp">25°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">87%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">08时</div><div class="dash-wh-chip__icon">🌦️</div><div class="dash-wh-chip__temp">25°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">90%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">09时</div><div class="dash-wh-chip__icon">🌦️</div><div class="dash-wh-chip__temp">25°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">93%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">10时</div><div class="dash-wh-chip__icon">🌦️</div><div class="dash-wh-chip__temp">26°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">96%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">11时</div><div class="dash-wh-chip__icon">⛈️</div><div class="dash-wh-chip__temp">26°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">98%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">12时</div><div class="dash-wh-chip__icon">⛈️</div><div class="dash-wh-chip__temp">26°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">99%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">13时</div><div class="dash-wh-chip__icon">⛈️</div><div class="dash-wh-chip__temp">25°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">100%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">14时</div><div class="dash-wh-chip__icon">🌦️</div><div class="dash-wh-chip__temp">26°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">100%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">15时</div><div class="dash-wh-chip__icon">🌦️</div><div class="dash-wh-chip__temp">27°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">100%</div></div><div class="dash-wh-chip"><div class="dash-wh-chip__time">16时</div><div class="dash-wh-chip__icon">🌦️</div><div class="dash-wh-chip__temp">27°</div><div class="dash-wh-chip__prob dash-wh-chip__prob--wet">100%</div></div></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 右列：互动玩偶（5 个动作：默认站立/欢呼/害羞/敬礼眨眼/睡觉） -->
+          <aside class="dash-pet" id="dashPet">
+            <div class="dash-pet__bubble dash-pet__bubble--pop dash-pet__bubble--hidden" id="dashPetBubble">这么晚了还没睡呀…早点休息 🌙</div>
+            <button class="dash-pet__face dash-pet__face--pose-sleep" id="dashPetFace" type="button" aria-label="和玩偶互动" title="点我一下～">
+              <img class="dash-pet__img dash-pet__img--idle" src="/assets/pet/pet-idle.png" data-pose="idle" alt="小橘助教" draggable="false">
+              <img class="dash-pet__img dash-pet__img--excited" src="/assets/pet/pet-excited.png" data-pose="excited" alt="" draggable="false">
+              <img class="dash-pet__img dash-pet__img--shy" src="/assets/pet/pet-shy.png" data-pose="shy" alt="" draggable="false">
+              <img class="dash-pet__img dash-pet__img--wink" src="/assets/pet/pet-wink.png" data-pose="wink" alt="" draggable="false">
+              <img class="dash-pet__img dash-pet__img--sleep" src="/assets/pet/pet-sleep.png" data-pose="sleep" alt="" draggable="false">
+              <span class="dash-pet__zzz" aria-hidden="true">Z<span style="font-size:0.7em">z</span><span style="font-size:0.55em">z</span></span>
+            </button>
+          </aside>
+
+          </div><!-- /.dash-layout -->
+        </section>
+
+        <!-- 工具箱区 -->
+        <section id="toolsSection" style="display: block;">
+          <div class="tools-intro">
+            <h2 class="section-title">🧰 教师工具箱</h2>
+            <p class="section-subtitle">为教学场景设计的一组小工具，点击卡片即可使用</p>
+
+            <div class="tools-grid">
+              <div class="tool-card" data-tool="seat-planner" tabindex="0" role="button" style="cursor: pointer;">
+                <div class="tool-icon">🪑</div>
+                <div class="tool-name">座位表生成器</div>
+                <div class="tool-desc">拖拽排座、按列分组留过道，支持导出 PDF / Excel 座位表</div>
+              </div>
+
+              <div class="tool-card" data-tool="duty-roster" tabindex="0" role="button" style="cursor: pointer;">
+                <div class="tool-icon">🧹</div>
+                <div class="tool-name">值日表生成器</div>
+                <div class="tool-desc">自定义岗位、拖拽分配学生、单元格合并，导出 PDF / Excel</div>
+              </div>
+
+              <div class="tool-card" data-tool="random-picker" tabindex="0" role="button" style="cursor: pointer;">
+                <div class="tool-icon">🎲</div>
+                <div class="tool-name">随机点名器</div>
+                <div class="tool-desc">导入名单后一键随机抽取，公平透明，课堂互动好帮手</div>
+              </div>
+
+              <div class="tool-card" data-tool="timer" tabindex="0" role="button" style="cursor: pointer;">
+                <div class="tool-icon">⏱️</div>
+                <div class="tool-name">课堂计时器</div>
+                <div class="tool-desc">倒计时 / 正计时切换，全屏提醒，课堂节奏掌控利器</div>
+              </div>
+
+              <div class="tool-card" data-tool="grade-calculator" tabindex="0" role="button" style="cursor: pointer;">
+                <div class="tool-icon">📊</div>
+                <div class="tool-name">成绩分析器</div>
+                <div class="tool-desc">导入 Excel 成绩，自动统计均分、等级分布柱图饼图，可导出报告</div>
+              </div>
+
+              <div class="tool-card" data-tool="comment-assistant" tabindex="0" role="button" style="cursor: pointer;">
+                <div class="tool-icon">📝</div>
+                <div class="tool-name">课后评语助手</div>
+                <div class="tool-desc">上传课表生成评语，AI + 模板双模式，支持考勤统计和周/月汇总</div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /.content-wrapper -->
+    </main>
+  </div><!-- /.app-container -->
+
+  <!-- 反馈弹窗 -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedbackOptionsView">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+            欢迎提出你的想法和建议！选择一种方式联系我：
+          </p>
+          <div class="feedback-options">
+            <div class="feedback-option" id="feedbackOptionEmail">
+              <div class="feedback-option-icon">📧</div>
+              <div class="feedback-option-text">
+                <h4>发邮件给我</h4>
+                <p>查看我的邮箱地址，直接发邮件</p>
+              </div>
+            </div>
+            <div class="feedback-option" id="feedbackOptionMessage">
+              <div class="feedback-option-icon">✍️</div>
+              <div class="feedback-option-text">
+                <h4>在线留言</h4>
+                <p>填写表单留言，我会尽快查看</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="feedbackEmailView" style="display: none;">
+          <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">
+            你可以通过以下邮箱联系我：
+          </p>
+          <div class="email-display">2875902295@qq.com</div>
+        </div>
+        <div id="feedbackMessageView" style="display: none;">
+          <div class="form-group">
+            <label for="feedbackName">你的称呼（选填）</label>
+            <input type="text" id="feedbackName" placeholder="怎么称呼你？">
+          </div>
+          <div class="form-group">
+            <label for="feedbackEmailInput">你的邮箱（选填，方便我回复）</label>
+            <input type="email" id="feedbackEmailInput" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label for="feedbackMessageText">留言内容 *</label>
+            <textarea id="feedbackMessageText" placeholder="说说你的想法、建议或者遇到的问题..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="submitFeedback">提交留言</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重置密码弹窗（用户点击邮件里的链接，返回 index.html?token=xxx&type=recovery 时弹出） -->
+  <div class="modal-overlay" id="resetPasswordModal" style="display:none;">
+    <div class="modal tt-reset-modal">
+      <div class="modal-header">
+        <h3>🔑 设置新密码</h3>
+        <button class="modal-close" data-modal-close="resetPasswordModal">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="tt-reset-modal__tip" id="resetModalTip">
+          正在验证重置密码链接…
+        </p>
+        <form id="resetPasswordForm" novalidate="" style="display:none;">
+          <div class="form-group">
+            <label for="resetNewPwd">新密码</label>
+            <div class="input-wrap has-eye">
+              <input type="password" id="resetNewPwd" name="newpwd" autocomplete="new-password" placeholder="至少 8 位，字母+数字/符号组合" required="" data-role="pw">
+              <button type="button" class="pw-eye" data-toggle-for="resetNewPwd" aria-label="切换密码显示" tabindex="0">
+                <span class="pw-eye__icon">👁️</span>
+              </button>
+            </div>
+            <div class="pw-strength-wrap" data-strength-for="resetNewPwd">
+              <div class="pw-strength-bar"><span class="pw-strength-bar__fill"></span></div>
+              <div class="pw-strength-text">密码强度：<span class="pw-strength-text__label">未输入</span></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="resetNewPwd2">确认新密码</label>
+            <div class="input-wrap has-eye">
+              <input type="password" id="resetNewPwd2" name="newpwd2" autocomplete="new-password" placeholder="再输入一次新密码" required="" data-role="pw2" data-match-for="resetNewPwd">
+              <button type="button" class="pw-eye" data-toggle-for="resetNewPwd2" aria-label="切换密码显示" tabindex="0">
+                <span class="pw-eye__icon">👁️</span>
+              </button>
+            </div>
+            <div class="pw-match-text" data-match-for="resetNewPwd2">两次密码需要一致</div>
+          </div>
+          <div class="auth-error" id="resetError" data-role="form-error"></div>
+          <div class="auth-success" id="resetSuccess" data-role="form-success" style="display:none;"></div>
+          <button type="submit" class="btn btn-primary btn-block auth-submit" id="resetSubmitBtn">
+            <span class="btn__label">✅ 更新密码</span>
+            <span class="btn__loader" aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 城市选择弹窗（登录后首次进入首页 / 点击「切换城市」时弹出） -->
+  <div class="modal-overlay" id="cityPickerModal" style="display: none;">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>📍 选择天气城市</h3>
+        <button class="modal-close" data-modal-close="cityPickerModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="city-search">
+          <input type="text" id="citySearchInput" placeholder="输入城市名，如：北京 / 上海 / 成都">
+          <button class="btn btn-primary" id="citySearchBtn" type="button">搜索</button>
+        </div>
+        <div id="citySearchResult"></div>
+        <div class="city-hot">
+          <h4>常用城市</h4>
+          <div class="city-hot-list" id="cityHotList"><button type="button" class="city-chip">北京</button><button type="button" class="city-chip">上海</button><button type="button" class="city-chip">广州</button><button type="button" class="city-chip">深圳</button><button type="button" class="city-chip">杭州</button><button type="button" class="city-chip">成都</button><button type="button" class="city-chip">武汉</button><button type="button" class="city-chip">西安</button><button type="button" class="city-chip">南京</button><button type="button" class="city-chip">重庆</button><button type="button" class="city-chip">天津</button><button type="button" class="city-chip">长沙</button><button type="button" class="city-chip">郑州</button><button type="button" class="city-chip">苏州</button><button type="button" class="city-chip">厦门</button><button type="button" class="city-chip">青岛</button><button type="button" class="city-chip">合肥</button><button type="button" class="city-chip">哈尔滨</button><button type="button" class="city-chip">沈阳</button><button type="button" class="city-chip">济南</button><button type="button" class="city-chip">南昌</button><button type="button" class="city-chip">福州</button><button type="button" class="city-chip">昆明</button><button type="button" class="city-chip">贵阳</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase.js?v=authUI6"></script>
+  <script src="/js/auth.js?v=2026sep03-1"></script>
+  <script src="/js/dashboard.js?v=2026sep07-3"></script>
+  <script src="/js/app.js?v=dash2"></script>
+
+
+
+
+
+
+  <script src="/js/page-loader.js?v=1" defer></script>
+</body></html>

@@ -1,0 +1,862 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户管理 - TeachTools</title>
+  <link rel="stylesheet" href="/css/style.css?v=42">
+  <style>
+    /* ---------- 管理员页面专属样式 ---------- */
+    .admin-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border-color);
+    }
+    .admin-tab {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .admin-tab:hover {
+      color: var(--primary);
+    }
+    .admin-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .admin-tab .tab-count {
+      display: inline-block;
+      min-width: 22px;
+      height: 20px;
+      line-height: 20px;
+      padding: 0 6px;
+      margin-left: 6px;
+      background: var(--border-color);
+      border-radius: 10px;
+      font-size: 12px;
+      text-align: center;
+    }
+    .admin-tab.active .tab-count {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* 状态标签 */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-pending  { background: #FFF4E5; color: #E8A838; }
+    .status-approved { background: #E8F5EE; color: #3D9970; }
+    .status-rejected { background: #FCE8E8; color: #D64545; }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .role-admin { background: #E8EEF5; color: #4A5B73; }
+    .role-user  { background: #F0F7F7; color: var(--primary); }
+
+    /* 表格 */
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .admin-table thead th {
+      background: var(--primary-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--border-color);
+      white-space: nowrap;
+    }
+    .admin-table tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+    .admin-table tbody tr:hover {
+      background: var(--primary-bg);
+    }
+    .admin-table .col-actions {
+      white-space: nowrap;
+      text-align: right;
+    }
+    .admin-table .empty-row td {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .user-meta {
+      display: flex;
+      flex-direction: column;
+    }
+    .user-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .user-email {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .created-time {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 操作按钮组 */
+    .action-group {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .btn-icon-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: var(--border-radius-sm);
+      font-weight: 600;
+    }
+    .btn-approve { background: #E8F5EE; color: #3D9970; }
+    .btn-approve:hover { background: #3D9970; color: #fff; }
+    .btn-reject  { background: #FCE8E8; color: #D64545; }
+    .btn-reject:hover  { background: #D64545; color: #fff; }
+    .btn-role    { background: #F0F7F7; color: var(--primary); }
+    .btn-role:hover    { background: var(--primary); color: #fff; }
+
+    /* 反馈留言卡片 */
+    .feedback-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .feedback-card {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 16px 18px;
+      transition: all 0.2s;
+    }
+    .feedback-card:hover {
+      box-shadow: var(--shadow-sm);
+      border-color: var(--accent-light);
+    }
+    .feedback-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .feedback-author {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .feedback-author-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .feedback-author-email {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .feedback-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .feedback-body {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+    .empty-state-text {
+      font-size: 14px;
+    }
+
+    /* 统计卡片 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 14px 18px;
+    }
+    .stat-card .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .stat-card .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .stat-card.stat-pending  .stat-value { color: #E8A838; }
+    .stat-card.stat-approved .stat-value { color: #3D9970; }
+    .stat-card.stat-rejected .stat-value { color: #D64545; }
+    .stat-card.stat-feedback .stat-value { color: var(--primary); }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .admin-table .col-email, .admin-table .col-time { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__inner">
+      <div class="page-loader__spinner" aria-hidden="true"></div>
+      <img class="page-loader__avatar" src="/assets/avatar.jpg" alt="路宽">
+      <div class="page-loader__name">路宽</div>
+      <div class="page-loader__bio">我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。</div>
+    </div>
+  </div>
+
+
+  <div class="app-container">
+
+    <!-- 左侧个人栏 -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <button class="sidebar-toggle" id="sidebarToggle" title="收起/展开侧边栏">◀</button>
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar sidebar-avatar--img"><img src="/assets/avatar.jpg" alt="路宽的头像"></div>
+        <div class="sidebar-name">路宽</div>
+        <div class="sidebar-tagline">多学肯学好学</div>
+        <div class="sidebar-skills">
+          <span class="skill-tag">AI培训</span>
+          <span class="skill-tag">教学设计</span>
+          <span class="skill-tag">创意工具</span>
+        </div>
+        <div class="sidebar-bio">
+          我是路宽，一名 AI 教学从业者，专注于把人工智能带进真实课堂，欢迎与我交流更多有趣适用的想法。
+        </div>
+      </div>
+      <div class="sidebar-contact">
+        <h4>联系方式</h4>
+        <div class="contact-item">
+          <span class="contact-icon">🔗</span>
+          <span><a href="https://github.com/blk2002" target="_blank">GitHub 主页</a></span>
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-feedback" data-open-feedback="">💬 提建议 / 联系我</button>
+        <div class="copyright">© 2026 TeachTools<br>Made with ♥ by 你</div>
+      </div>
+    </aside>
+
+    <!-- 移动端浮标 -->
+    <button class="sidebar-float-toggle" id="sidebarFloatToggle" title="展开侧边栏">☰</button>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <!-- 顶部导航 -->
+      <nav class="top-nav" id="topNav">
+        <div class="nav-left">
+          <a href="/index.html" class="btn btn-secondary btn-sm">← 返回工具箱</a>
+          <span style="margin-left: 16px; font-weight: 600; color: var(--text-primary);">⚙️ 用户管理</span>
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="pg_navuser">你好，<strong>访客老师</strong></span>
+          <a href="/profile.html" class="btn-admin" id="pg_profileLink" style="display:none;">👤 个人中心</a>
+          <button class="btn-logout" id="pg_logout">退出</button>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+
+        <!-- 统计总览 -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- 内容面板 -->
+        <div class="card">
+          <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>📋 管理面板</span>
+            <button class="btn btn-sm btn-secondary" id="refreshBtn" title="刷新数据">🔄 刷新</button>
+          </div>
+          <div class="card-body">
+
+            <!-- Tab 切换 -->
+            <div class="admin-tabs">
+              <button class="admin-tab active" data-tab="pending">
+                待审核 <span class="tab-count" id="countPending">0</span>
+              </button>
+              <button class="admin-tab" data-tab="approved">
+                已通过 <span class="tab-count" id="countApproved">0</span>
+              </button>
+              <button class="admin-tab" data-tab="rejected">
+                已拒绝 <span class="tab-count" id="countRejected">0</span>
+              </button>
+              <button class="admin-tab" data-tab="feedback">
+                反馈留言 <span class="tab-count" id="countFeedback">0</span>
+              </button>
+            </div>
+
+            <!-- 待审核 / 已通过 / 已拒绝：共用表格 -->
+            <div id="usersView">
+              <div class="admin-table-wrap" style="overflow-x:auto;">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>用户</th>
+                      <th class="col-email">邮箱</th>
+                      <th>角色</th>
+                      <th>状态</th>
+                      <th class="col-time">注册时间</th>
+                      <th class="col-actions">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTableBody">
+                    <tr class="empty-row"><td colspan="6">加载中...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 反馈留言视图 -->
+            <div id="feedbackView" style="display:none;">
+              <div class="feedback-list" id="feedbackList">
+                <div class="empty-state">加载中...</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- 反馈弹窗（复用模板结构） -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 提建议 / 联系我</h3>
+        <button class="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedbackOptionsView">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+            欢迎提出你的想法和建议！选择一种方式联系我：
+          </p>
+          <div class="feedback-options">
+            <div class="feedback-option" id="feedbackOptionEmail">
+              <div class="feedback-option-icon">📧</div>
+              <div class="feedback-option-text">
+                <h4>发邮件给我</h4>
+                <p>查看我的邮箱地址，直接发邮件</p>
+              </div>
+            </div>
+            <div class="feedback-option" id="feedbackOptionMessage">
+              <div class="feedback-option-icon">✍️</div>
+              <div class="feedback-option-text">
+                <h4>在线留言</h4>
+                <p>填写表单留言，我会尽快查看</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="feedbackEmailView" style="display: none;">
+          <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">
+            你可以通过以下邮箱联系我：
+          </p>
+          <div class="email-display">2875902295@qq.com</div>
+        </div>
+        <div id="feedbackMessageView" style="display: none;">
+          <div class="form-group">
+            <label for="feedbackName">你的称呼（选填）</label>
+            <input type="text" id="feedbackName" placeholder="怎么称呼你？">
+          </div>
+          <div class="form-group">
+            <label for="feedbackEmailInput">你的邮箱（选填，方便我回复）</label>
+            <input type="email" id="feedbackEmailInput" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label for="feedbackMessageText">留言内容 *</label>
+            <textarea id="feedbackMessageText" placeholder="说说你的想法、建议或者遇到的问题..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" id="submitFeedback">提交留言</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase.js?v=s32fix3"></script>
+  <script src="/js/auth.js?v=2026sep03-1"></script>
+  <script src="/js/app.js?v=s32fix3"></script>
+
+  <script>
+  /* ========================================
+     admin.html - 管理员页面逻辑
+     ======================================== */
+
+  let allProfiles = [];
+  let allFeedback = [];
+  let currentTab = 'pending';
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    // 侧边栏切换已由 app.js 的 initSidebarToggle() 统一接管（默认展开、可自由收起、不记忆状态）
+    // 用 app.js 标准的 feedback 初始化（自带点击拦截 + 统一submit），不再用内联版
+    if (typeof initFeedbackModalAnyPage === 'function') initFeedbackModalAnyPage();
+    initAdminTabs();
+    document.getElementById('refreshBtn').addEventListener('click', loadAllData);
+
+    // ---------- 新版 requireAdmin：{ok,mode,authLevel,user,profile,error:{code,zh}} ----------
+    // 注意：新版 requireAdmin 内部不跳转 / 不 toast，由调用方按错误分类处理
+    const result = await requireAdmin();
+    if (!result || !result.ok) {
+      const errCode = (result && result.error && result.error.code) || 'UNKNOWN';
+      const errZh   = (result && result.error && result.error.zh)  || '无法访问管理员页面';
+      // 1. 先 toast 中文原因
+      ttToast(errZh, (errCode === 'NOT_ADMIN') ? 'warn' : 'info');
+      // 2. 延迟跳转：未登录 → 登录Tab；非管理员 → 返回首页
+      setTimeout(function () {
+        try {
+          if (typeof jumpToAuth === 'function') {
+            jumpToAuth((errCode === 'NOT_LOGIN') ? 'login' : 'home');
+          } else {
+            location.href = 'index.html' + ((errCode === 'NOT_LOGIN') ? '#tab=login' : '');
+          }
+        } catch (_) {
+          location.href = 'index.html';
+        }
+      }, 1200);
+      return;
+    }
+
+    // 身份渲染（复用全局 renderIdentityByLevel）
+    try {
+      renderIdentityByLevel(result.authLevel, result.user, result.profile);
+      // 管理员身份下，反馈按钮要解锁（admin 也解锁反馈）
+      lockFeedbackIfNotLoggedIn(result.authLevel);
+    } catch(_) {}
+
+    // 监听认证状态变化（session 过期自动刷新身份显示）
+    try {
+      if (typeof mountAuthWatch === 'function') {
+        mountAuthWatch(function (st) {
+          try { renderIdentityByLevel(st.authLevel, st.user, st.profile); } catch(_) {}
+          try { lockFeedbackIfNotLoggedIn(st.authLevel); } catch(_) {}
+        });
+      }
+    } catch(_) {}
+
+    await loadAllData();
+  });
+
+  // ---------------- 侧边栏：已由 app.js 的 initSidebarToggle() 统一接管 ----------------
+
+  // ---------------- 反馈弹窗 / 退出登录：已由 app.js + auth.js 统一接管 ----------------
+  //   - initFeedbackModalAnyPage() ：点击拦截 + 选项切换 + 统一 submitFeedback
+  //   - renderIdentityByLevel()     ：pg_logout 按钮点击 → 自动调 logout()
+
+  // ---------------- Tab 切换 ----------------
+  function initAdminTabs() {
+    document.querySelectorAll('.admin-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentTab = tab.dataset.tab;
+        renderCurrentTab();
+      });
+    });
+  }
+
+  // ---------------- 加载数据 ----------------
+  async function loadAllData() {
+    const sb = getSupabase();
+    if (!sb) {
+      showSupabaseUnconfigured();
+      return;
+    }
+
+    // 并行拉取 profiles + feedback
+    try {
+      const [pRes, fRes] = await Promise.all([
+        sb.from('profiles').select('*').order('created_at', { ascending: false }),
+        sb.from('feedback').select('*').order('created_at', { ascending: false })
+      ]);
+
+      if (pRes.error) throw pRes.error;
+      if (fRes.error) throw fRes.error;
+
+      allProfiles = pRes.data || [];
+      allFeedback = fRes.data || [];
+    } catch (err) {
+      console.error('加载数据失败：', err);
+      const errMsg = (typeof translateSupabaseError === 'function')
+        ? translateSupabaseError(err)
+        : ('加载数据失败：' + (err.message || err));
+      ttToast(errMsg, 'error');
+      return;
+    }
+
+    updateStats();
+    updateTabCounts();
+    renderCurrentTab();
+  }
+
+  function showSupabaseUnconfigured() {
+    // 复用首页同款配置引导卡样式（tt-config-guide-card 已在 style.css 中定义）
+    const guideHtml = `
+      <div class="tt-config-guide-card" style="margin:24px auto;max-width:720px;">
+        <div class="tt-config-guide-card__header">
+          <div class="tt-config-guide-card__icon">🔌</div>
+          <div>
+            <h3 class="tt-config-guide-card__title">Supabase 尚未配置，管理员功能暂不可用</h3>
+            <p class="tt-config-guide-card__subtitle">完成以下 3 步配置后，即可正常使用用户审核、留言管理等管理员功能。</p>
+          </div>
+        </div>
+        <ol class="tt-config-guide-card__steps">
+          <li><span class="tt-step">1</span><div><b>填写 URL 与 anon key</b><br/>打开 <code>js/supabase.js</code>，把 <code>SUPABASE_URL</code> 与 <code>SUPABASE_ANON_KEY</code> 替换为你在 Supabase 项目中复制的值。<br/><small>路径：Supabase 控制台 → Project Settings → API</small></div></li>
+          <li><span class="tt-step">2</span><div><b>创建 profiles 与 feedback 两张表</b><br/>请参考 README 中提供的 SQL 脚本一键建表（含 profiles.status/role 字段、feedback 表和必要索引）。<br/><small>路径：Supabase 控制台 → SQL Editor → New Query</small></div></li>
+          <li><span class="tt-step">3</span><div><b>启用 Row Level Security 与触发器</b><br/>为 auth.users 创建「注册自动插入 profiles」触发器，并开启 RLS + 安全策略，否则页面将无法读写数据。<br/><small>完成后刷新本页，数据将自动加载。</small></div></li>
+        </ol>
+        <div class="tt-config-guide-card__footer">
+          已完成配置？
+          <button class="btn btn-primary btn-sm" onclick="location.reload()">🔄 立即刷新重试</button>
+        </div>
+      </div>`;
+    document.getElementById('statsGrid').innerHTML = '';
+    document.getElementById('usersTableBody').innerHTML =
+      `<tr class="empty-row"><td colspan="6">${guideHtml}</td></tr>`;
+    document.getElementById('feedbackList').innerHTML =
+      `<div class="empty-state"><div class="empty-state-icon">📦</div>
+        <div class="empty-state-text">Supabase 未配置，无法加载留言数据。请按上方卡片完成 3 步配置。</div></div>`;
+  }
+
+  // ---------------- 统计 ----------------
+  function updateStats() {
+    const pending  = allProfiles.filter(p => p.status === 'pending').length;
+    const approved = allProfiles.filter(p => p.status === 'approved').length;
+    const rejected = allProfiles.filter(p => p.status === 'rejected').length;
+    const fbCount  = allFeedback.length;
+
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card stat-pending">
+        <div class="stat-label">待审核用户</div>
+        <div class="stat-value">${pending}</div>
+      </div>
+      <div class="stat-card stat-approved">
+        <div class="stat-label">已通过用户</div>
+        <div class="stat-value">${approved}</div>
+      </div>
+      <div class="stat-card stat-rejected">
+        <div class="stat-label">已拒绝用户</div>
+        <div class="stat-value">${rejected}</div>
+      </div>
+      <div class="stat-card stat-feedback">
+        <div class="stat-label">反馈留言</div>
+        <div class="stat-value">${fbCount}</div>
+      </div>
+    `;
+  }
+
+  function updateTabCounts() {
+    document.getElementById('countPending').textContent  = allProfiles.filter(p => p.status === 'pending').length;
+    document.getElementById('countApproved').textContent = allProfiles.filter(p => p.status === 'approved').length;
+    document.getElementById('countRejected').textContent = allProfiles.filter(p => p.status === 'rejected').length;
+    document.getElementById('countFeedback').textContent = allFeedback.length;
+  }
+
+  // ---------------- 渲染当前 Tab ----------------
+  function renderCurrentTab() {
+    const usersView    = document.getElementById('usersView');
+    const feedbackView = document.getElementById('feedbackView');
+
+    if (currentTab === 'feedback') {
+      usersView.style.display = 'none';
+      feedbackView.style.display = 'block';
+      renderFeedbackList();
+    } else {
+      usersView.style.display = 'block';
+      feedbackView.style.display = 'none';
+      renderUsersTable();
+    }
+  }
+
+  // ---------------- 用户表格渲染 ----------------
+  function renderUsersTable() {
+    const tbody = document.getElementById('usersTableBody');
+    const list = allProfiles.filter(p => p.status === currentTab);
+
+    if (list.length === 0) {
+      const emptyText = {
+        pending:  '✅ 暂无待审核用户',
+        approved: '暂无已通过用户',
+        rejected: '暂无已拒绝用户'
+      }[currentTab];
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="6">${emptyText}</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(p => {
+      const name = p.name || p.email?.split('@')[0] || '未命名';
+      const initial = name.charAt(0).toUpperCase();
+      const email = p.email || '-';
+      const statusClass = `status-${p.status}`;
+      const statusText  = { pending: '待审核', approved: '已通过', rejected: '已拒绝' }[p.status] || p.status;
+      const roleClass = `role-${p.role || 'user'}`;
+      const roleText  = (p.role === 'admin') ? '管理员' : '普通用户';
+      const timeText  = formatTime(p.created_at);
+
+      // 操作列按钮
+      let actions = '';
+      if (p.status === 'pending') {
+        actions = `
+          <div class="action-group">
+            <button class="btn-icon-sm btn-approve" data-approve="${p.id}">✓ 通过</button>
+            <button class="btn-icon-sm btn-reject"  data-reject="${p.id}">✗ 拒绝</button>
+          </div>`;
+      } else if (p.status === 'approved') {
+        const toggleRoleBtn = (p.role === 'admin')
+          ? `<button class="btn-icon-sm btn-role" data-demote="${p.id}">↳ 降为用户</button>`
+          : `<button class="btn-icon-sm btn-role" data-promote="${p.id}">↰ 升为管理员</button>`;
+        actions = `
+          <div class="action-group">
+            ${toggleRoleBtn}
+            <button class="btn-icon-sm btn-reject" data-reject="${p.id}">✗ 禁用</button>
+          </div>`;
+      } else { // rejected
+        actions = `
+          <div class="action-group">
+            <button class="btn-icon-sm btn-approve" data-approve="${p.id}">✓ 恢复通过</button>
+          </div>`;
+      }
+
+      return `
+        <tr data-user-id="${p.id}">
+          <td>
+            <div class="user-info">
+              <div class="user-avatar">${escapeHtml(initial)}</div>
+              <div class="user-meta">
+                <span class="user-name">${escapeHtml(name)}</span>
+              </div>
+            </div>
+          </td>
+          <td class="col-email"><span class="user-email">${escapeHtml(email)}</span></td>
+          <td><span class="role-badge ${roleClass}">${roleText}</span></td>
+          <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+          <td class="col-time"><span class="created-time">${timeText}</span></td>
+          <td class="col-actions">${actions}</td>
+        </tr>
+      `;
+    }).join('');
+
+    // 绑定按钮事件
+    tbody.querySelectorAll('[data-approve]').forEach(btn =>
+      btn.addEventListener('click', () => updateUserStatus(btn.dataset.approve, 'approved'))
+    );
+    tbody.querySelectorAll('[data-reject]').forEach(btn =>
+      btn.addEventListener('click', () => updateUserStatus(btn.dataset.reject, 'rejected'))
+    );
+    tbody.querySelectorAll('[data-promote]').forEach(btn =>
+      btn.addEventListener('click', () => updateUserRole(btn.dataset.promote, 'admin'))
+    );
+    tbody.querySelectorAll('[data-demote]').forEach(btn =>
+      btn.addEventListener('click', () => updateUserRole(btn.dataset.demote, 'user'))
+    );
+  }
+
+  // ---------------- 反馈列表渲染 ----------------
+  function renderFeedbackList() {
+    const container = document.getElementById('feedbackList');
+    if (allFeedback.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">📭</div>
+          <div class="empty-state-text">暂无反馈留言</div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = allFeedback.map(fb => {
+      const name = fb.name || '匿名';
+      const email = fb.email || '';
+      const time = formatTime(fb.created_at);
+      return `
+        <div class="feedback-card">
+          <div class="feedback-head">
+            <div class="feedback-author">
+              <div class="user-avatar">${escapeHtml(name.charAt(0).toUpperCase())}</div>
+              <div>
+                <div class="feedback-author-name">${escapeHtml(name)}</div>
+                ${email ? `<div class="feedback-author-email">${escapeHtml(email)}</div>` : ''}
+              </div>
+            </div>
+            <div class="feedback-time">${time}</div>
+          </div>
+          <div class="feedback-body">${escapeHtml(fb.message)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ---------------- 更新操作 ----------------
+  async function updateUserStatus(userId, status) {
+    const sb = getSupabase();
+    if (!sb) {
+      ttToast('⚠️ Supabase 未配置，无法执行操作', 'warn');
+      return;
+    }
+
+    const actionText = (status === 'approved') ? '通过' : '拒绝';
+    // 原生 confirm → ttConfirm：调用签名 (title, message, {type,okText,cancelText,okBtnClass})
+    const ok = await ttConfirm(
+      `确定${actionText}该用户？`,
+      `即将对该用户执行「${actionText}」操作，操作生效后用户可立即${status === 'approved' ? '使用留言/邮件联系功能' : '受限访问'}。是否继续？`,
+      {
+        type: (status === 'approved') ? 'confirm' : 'danger',
+        okText: `确认${actionText}`,
+        cancelText: '再想想',
+        okBtnClass: (status === 'approved') ? 'btn btn-primary' : 'btn btn-danger'
+      }
+    );
+    if (!ok) return;
+
+    try {
+      const { error } = await sb
+        .from('profiles')
+        .update({ status })
+        .eq('id', userId);
+      if (error) throw error;
+    } catch (err) {
+      const errMsg = (typeof translateSupabaseError === 'function')
+        ? translateSupabaseError(err)
+        : ('操作失败：' + (err.message || err));
+      ttToast(errMsg, 'error');
+      return;
+    }
+
+    // 本地更新后重新渲染
+    const p = allProfiles.find(x => x.id === userId);
+    if (p) p.status = status;
+    ttToast(`✅ 用户已${actionText}`, 'success');
+    updateStats();
+    updateTabCounts();
+    renderCurrentTab();
+  }
+
+  async function updateUserRole(userId, role) {
+    const sb = getSupabase();
+    if (!sb) {
+      ttToast('⚠️ Supabase 未配置，无法执行操作', 'warn');
+      return;
+    }
+
+    const actionText = (role === 'admin') ? '升为管理员' : '降为普通用户';
+    const ok = await ttConfirm(
+      `确定要${actionText}吗？`,
+      `即将将该用户${actionText}。管理员拥有用户审核、权限分配等最高权限，请谨慎操作。`,
+      {
+        type: (role === 'admin') ? 'confirm' : 'warn',
+        okText: `确认${actionText}`,
+        cancelText: '取消',
+        okBtnClass: (role === 'admin') ? 'btn btn-primary' : 'btn btn-secondary'
+      }
+    );
+    if (!ok) return;
+
+    try {
+      const { error } = await sb
+        .from('profiles')
+        .update({ role })
+        .eq('id', userId);
+      if (error) throw error;
+    } catch (err) {
+      const errMsg = (typeof translateSupabaseError === 'function')
+        ? translateSupabaseError(err)
+        : ('操作失败：' + (err.message || err));
+      ttToast(errMsg, 'error');
+      return;
+    }
+
+    const p = allProfiles.find(x => x.id === userId);
+    if (p) p.role = role;
+    ttToast(`✅ 已${actionText}`, 'success');
+    renderCurrentTab();
+  }
+
+  // ---------------- 工具函数 ----------------
+  function formatTime(iso) {
+    if (!iso) return '-';
+    try {
+      const d = new Date(iso);
+      const pad = n => n.toString().padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    } catch { return iso; }
+  }
+
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  </script>
+
+  <script src="/js/page-loader.js?v=1" defer></script>
+</body>
+</html>
