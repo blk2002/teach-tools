@@ -784,33 +784,55 @@ function scoreTable(headers, rows) {
 
 /* ---------- 示例数据 ---------- */
 function loadDemo() {
+  // 示例姓名均为虚构，不对应真实学生
+  const boys = [
+    '陈昊然', '林嘉豪', '黄子轩', '张宇航', '李泽辰', '王浩然', '刘俊熙', '周明轩', '吴梓涵', '徐嘉乐',
+    '孙一鸣', '马晨曦', '朱俊杰', '胡博文', '郭天佑', '何思远', '高子墨', '罗宇辰', '郑凯文', '谢承泽',
+    '蒋昊宇', '邓子睿', '韩泽宇', '唐嘉诚', '冯浩宇'
+  ];
+  const girls = [
+    '陈雨桐', '林诗涵', '黄欣怡', '张梦琪', '李思颖', '王佳宁', '刘语嫣', '周若曦', '吴静怡', '徐嘉怡',
+    '孙悦宁', '马晓萱', '朱婉清', '胡可欣', '郭雅琪', '何雨欣', '高梦洁', '罗诗琪', '郑心怡', '谢欣然',
+    '许诗琪', '邓雨欣', '韩佳琪', '唐婉婷', '冯思妍'
+  ];
   const cols = [
-    { id:'语基',   label:'语基' },
-    { id:'作文',   label:'作文' },
-    { id:'总分',   label:'总分', isAnalyze:true },
+    { id:'语文', label:'语文' },
+    { id:'数学', label:'数学' },
+    { id:'英语', label:'英语' },
+    { id:'总分', label:'总分', isAnalyze:true },
   ];
-  const samples = [
-    ['1','张雅琪',28,38,66],['2','王雨彤',42,46,88],['3','李俊杰',34,35,69],['4','刘思琪',45,48,93],
-    ['5','陈浩然',40,42,82],['6','杨紫萱',48,49,97],['7','赵梓涵',36,39,75],['8','黄沐辰',31,32,63],
-    ['9','周子默',44,45,89],['10','吴欣怡',38,37,75],['11','徐梓萱',41,44,85],['12','孙嘉怡',39,39,78],
-    ['13','朱俊熙',47,47,94],['14','胡瑾瑜',29,28,57],['15','郭思远',32,31,63],['16','何书瑶',40,41,81],
-    ['17','高若汐',46,48,94],['18','林沐阳',33,34,67],['19','罗皓轩',30,29,59],['20','郑一墨',43,44,87],
-    ['21','梁安琪',27,30,57],['22','谢承希',41,43,84],['23','宋雨泽',45,46,91],['24','唐艺菲',35,38,73],
-    ['25','许思源',37,38,75],['26','韩若兮',39,40,79],['27','冯铭宇',42,41,83],['28','邓语桐',36,37,73],
-    ['29','曹子墨',44,46,90],['30','彭奕辰',33,31,64],['31','曾一凡',47,48,95],['32','萧家豪',28,26,54],
-    ['33','田锦程',41,42,83],['34','董书涵',40,42,82],['35','袁梓轩',32,35,67],['36','潘奕琳',39,40,79],
-    ['37','蒋文博',43,44,87],['38','蔡沐晨',35,36,71],['39','余泽楷',46,47,93],['40','杜雨宸',31,30,61],
-    ['41','叶宇轩',48,49,97],['42','程梓涵',37,39,76],['43','苏瑾瑜',34,36,70],['44','吕思远',30,32,62],
-    ['45','魏子轩',26,25,51],['46','丁雅琪',45,46,91],['47','任欣怡',38,41,79],['48','沈嘉豪',42,45,87],
-    ['49','姚沐辰',33,34,67],['50','卢怡君',41,43,84]
-  ];
-  state.students = samples.map(row => ({
-    no: +row[0], name: row[1],
-    scores: { '语基': +row[2], '作文': +row[3], '总分': +row[4] }
-  }));
+  const rnd = function (seed) {
+    const x = Math.sin(seed * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const clamp = function (v, min, max) { return Math.max(min, Math.min(max, v)); };
+  const names = [];
+  for (let i = 0; i < 25; i++) { names.push(boys[i], girls[i]); }
+
+  state.students = names.map(function (name, i) {
+    // 用三条均匀分布近似正态，生成有高有低、带学科差异的成绩
+    const z = (rnd(i * 3 + 1) + rnd(i * 3 + 2) + rnd(i * 3 + 3) - 1.5) * 2.0;
+    const chinese = Math.round(clamp(76 + 9 * z + (rnd(i + 11) - 0.5) * 8, 35, 100));
+    const math = Math.round(clamp(74 + 12 * z + (rnd(i + 23) - 0.5) * 12, 30, 100));
+    const english = Math.round(clamp(78 + 10 * z + (rnd(i + 37) - 0.5) * 8, 35, 100));
+    return {
+      no: i + 1,
+      name: name,
+      scores: { '语文': chinese, '数学': math, '英语': english, '总分': chinese + math + english }
+    };
+  });
   state.scoreCols = cols;
   state.analyzeColId = '总分';
-  state.fileName = '示例数据（语文·语基+作文+总分·50人）.xlsx';
+  state.fileName = '四年级2班_期中考试成绩.xlsx';
+  state.thresholds = [
+    { id: 't_a', name: '优秀', min: 270, color: DEFAULT_THRESHOLD_PALETTE[0] },
+    { id: 't_b', name: '良好', min: 240, color: DEFAULT_THRESHOLD_PALETTE[1] },
+    { id: 't_c', name: '中等', min: 210, color: DEFAULT_THRESHOLD_PALETTE[2] },
+    { id: 't_d', name: '及格', min: 180, color: DEFAULT_THRESHOLD_PALETTE[3] },
+  ];
+  state.failName = '不及格';
+  clampThresholds();
+  syncThresholdInputs();
   renderAll();
 }
 
@@ -860,24 +882,26 @@ function renderStatCards() {
   }
 
   const cards = [
-    { lbl:'总人数',       val: s.total,          sub: s.valid ? `实考 ${s.scored} · 缺考 ${s.missing}` : '暂无数据', type: '' },
-    { lbl:'实考人数',     val: s.scored,         sub: s.total ? `占比 ${pct(s.scored, s.total)}` : '', type: '' },
-    { lbl:'缺考人数',     val: s.missing,        sub: s.total ? `缺考率 ${pct(s.missing, s.total)}` : '', type: s.missing ? 'lo' : '' },
-    { lbl:'最高分',       val: s.valid ? s.max : '-', sub: s.valid ? '（来自「' + state.analyzeColId + '」列）' : '', type:'hi' },
-    { lbl:'最低分',       val: s.valid ? s.min : '-', sub: '', type:'lo' },
-    { lbl:'平均分',       val: s.valid ? rnd(s.mean, 1) : '-', sub: '', type:'ex' },
-    { lbl:'中位数',       val: s.valid ? rnd(s.median, 1) : '-', sub: '按分数居中位', type:'' },
-    { lbl:'标准差',       val: s.valid ? rnd(s.std, 2)  : '-', sub: '离散程度（越小越集中）', type:'' },
-    { lbl:'及格率',       val: s.valid ? pct(s.passCnt, s.scored).replace('%','') + '%' : '-',
-      sub: subTxt, type:'ex' },
+    { lbl:'平均分',   val: s.valid ? rnd(s.mean, 1) : '-', sub: '分析列：' + (state.analyzeColId || '—'), type:'ex' },
+    { lbl:'及格率',   val: s.valid ? pct(s.passCnt, s.scored) : '-', sub: `≥${passTier.min} ${passTier.name}`, type:'ex' },
+    { lbl:'优秀率',   val: s.valid ? pct(s.excCnt, s.scored) : '-', sub: `≥${excTier.min} ${excTier.name}`, type:'hi' },
+    { lbl:'不及格率', val: s.valid ? pct(s.scored - s.passCnt, s.scored) : '-', sub: `<${passTier.min} 分`, type:'lo' },
+    { lbl:'最高分',   val: s.valid ? s.max : '-', sub: '', type:'hi' },
+    { lbl:'最低分',   val: s.valid ? s.min : '-', sub: '', type:'lo' },
   ];
   document.getElementById('gcStatCards').innerHTML = cards.map(c => `
     <div class="gc-stat ${c.type ? 'type-' + c.type : ''}">
       <div class="lbl">${c.lbl}</div>
       <div class="val">${c.val}</div>
       <div class="sub">${c.sub || '&nbsp;'}</div>
-      ${focusHtml[c.lbl] || ''}
     </div>`).join('');
+
+  const more = document.getElementById('gcMoreStats');
+  if (more) {
+    more.innerHTML = s.valid
+      ? `实考 <b>${s.scored}</b> · 缺考 <b>${s.missing}</b> · 中位数 <b>${rnd(s.median,1)}</b> · 标准差 <b>${rnd(s.std,2)}</b> · 优良率 <b>${pct(s.goodCnt, s.scored)}</b>`
+      : '暂无数据，先导入成绩表或加载示例。';
+  }
 }
 
 /* ---------- 渲染：等级柱图 ---------- */
@@ -2265,11 +2289,206 @@ function onAnalyzeChange(e) {
 }
 
 /* ---------- 一键重渲染 ---------- */
+/* ---------- 新版：一分一段 / 学科对比 / 学科短板 / 临界生 ---------- */
+function subjectCols() {
+  return (state.scoreCols || []).filter(function (c) {
+    return !/总|合计|总成绩/.test(c.label);
+  });
+}
+
+function subjectFullMark() {
+  const el = document.getElementById('gcSubjectFullMark');
+  const v = el ? Number(el.value) : 100;
+  return (v > 0 ? v : 100);
+}
+
+function buildSubjectTableHtml() {
+  const cols = subjectCols();
+  if (!cols.length) return '<div class="gc-empty">成绩表没有分科列，无法做学科对比</div>';
+  const full = subjectFullMark();
+  const rows = cols.map(function (c) {
+    const vals = state.students.map(function (s) { return num0((s.scores || {})[c.id]); }).filter(function (v) { return v != null; });
+    if (!vals.length) return '<tr><td><b>' + c.label + '</b></td><td colspan="5" class="gc-muted">无数据</td></tr>';
+    const sum = vals.reduce(function (a, b) { return a + b; }, 0);
+    const avg = sum / vals.length;
+    const max = Math.max.apply(null, vals);
+    const min = Math.min.apply(null, vals);
+    const pass = vals.filter(function (v) { return v >= full * 0.6; }).length / vals.length * 100;
+    const exc = vals.filter(function (v) { return v >= full * 0.85; }).length / vals.length * 100;
+    return '<tr><td><b>' + c.label + '</b></td><td>' + avg.toFixed(1) + '</td><td>' + pass.toFixed(1) + '%</td><td>' + exc.toFixed(1) + '%</td><td>' + max + '</td><td>' + min + '</td></tr>';
+  }).join('');
+  return '<div class="gc-table-scroll"><table class="gc-subject-table"><thead><tr><th>科目</th><th>均分</th><th>及格率</th><th>优秀率</th><th>最高</th><th>最低</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="gc-subject-note">及格率按 ≥' + Math.round(full * 0.6) + ' 分、优秀率按 ≥' + Math.round(full * 0.85) + ' 分计算；科目满分可在「学科」页签调整。</div>';
+}
+
+function buildSubjectBarsHtml() {
+  const cols = subjectCols();
+  const items = cols.map(function (c) {
+    const vals = state.students.map(function (s) { return num0((s.scores || {})[c.id]); }).filter(function (v) { return v != null; });
+    return { label: c.label, avg: vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null };
+  }).filter(function (x) { return x.avg != null; });
+  if (!items.length) return '';
+  const max = Math.max.apply(null, items.map(function (x) { return x.avg; })) || 1;
+  return '<div class="gc-subject-bars">' + items.map(function (x) {
+    return '<div class="gc-subject-bar-row"><div class="gc-subject-bar-name">' + x.label + '</div>' +
+      '<div class="gc-subject-bar-track"><div class="gc-subject-bar-fill" style="width:' + Math.max(3, Math.round(x.avg / max * 100)) + '%"></div></div>' +
+      '<div class="gc-subject-bar-val">' + x.avg.toFixed(1) + '</div></div>';
+  }).join('') + '</div>';
+}
+
+function renderSubjectOverview() {
+  const cols = subjectCols();
+  const multi = cols.length >= 2;
+  const overviewCard = document.getElementById('gcSubjectOverviewCard');
+  const tabCard = document.getElementById('gcSubjectTabCard');
+  const weakCard = document.getElementById('gcWeakSubjectsCard');
+  const subjectsBtn = document.querySelector('[data-gc-tab="subjects"]');
+  if (overviewCard) overviewCard.hidden = !multi;
+  if (tabCard) tabCard.hidden = !multi;
+  if (weakCard) weakCard.hidden = !multi;
+  if (subjectsBtn) subjectsBtn.hidden = !multi;
+  if (!multi) {
+    const active = document.querySelector('.gc-tab.active');
+    if (active && active.getAttribute('data-gc-tab') === 'subjects') switchGcTab('overview');
+    return;
+  }
+  const table = buildSubjectTableHtml();
+  const overview = document.getElementById('gcSubjectOverviewWrap');
+  if (overview) overview.innerHTML = table;
+  const fullTable = document.getElementById('gcSubjectTableWrap');
+  if (fullTable) fullTable.innerHTML = table;
+  const bars = document.getElementById('gcSubjectBarsWrap');
+  if (bars) bars.innerHTML = buildSubjectBarsHtml();
+}
+
+function renderWeakSubjects() {
+  const host = document.getElementById('gcWeakSubjectsWrap');
+  if (!host) return;
+  const cols = subjectCols();
+  if (cols.length < 2) { host.innerHTML = ''; return; }
+  host.innerHTML = '<div class="gc-weak-grid">' + cols.map(function (c) {
+    const vals = state.students.map(function (s) { return { s: s, v: num0((s.scores || {})[c.id]) }; }).filter(function (x) { return x.v != null; });
+    const avg = vals.length ? vals.reduce(function (a, b) { return a + b.v; }, 0) / vals.length : null;
+    const rows = vals.slice().sort(function (a, b) { return a.v - b.v; }).slice(0, 5).map(function (x) {
+      return '<div class="gc-weak-row"><span>' + x.s.name + '</span><b>' + x.v + '</b></div>';
+    }).join('');
+    return '<div class="gc-weak-card"><h4>' + c.label + '</h4><div class="gc-weak-avg">班均 ' + (avg == null ? '—' : avg.toFixed(1)) + '</div>' + (rows || '<div class="gc-muted">暂无数据</div>') + '</div>';
+  }).join('') + '</div>';
+}
+
+function renderScoreDistribution() {
+  const host = document.getElementById('gcSegDistWrap');
+  if (!host) return;
+  const scores = state.students.map(function (s) { return num0((s.scores || {})[state.analyzeColId]); }).filter(function (v) { return v != null; });
+  if (!scores.length) { host.innerHTML = '<div class="gc-empty">暂无数据</div>'; return; }
+  const stepEl = document.getElementById('gcSegStep');
+  const step = stepEl ? (Number(stepEl.value) || 20) : 20;
+  const max = Math.max.apply(null, scores);
+  const top = Math.ceil(max / step) * step;
+  const buckets = [];
+  for (let start = 0; start <= top; start += step) {
+    buckets.push({ start: start, end: Math.min(top, start + step - 1), count: 0 });
+  }
+  scores.forEach(function (v) {
+    let idx = Math.floor(v / step);
+    if (idx >= buckets.length) idx = buckets.length - 1;
+    buckets[idx].count++;
+  });
+  const total = scores.length;
+  const maxCnt = Math.max.apply(null, buckets.map(function (b) { return b.count; })) || 1;
+  let cum = 0;
+  const rows = buckets.map(function (b) {
+    cum += b.count;
+    const w = Math.max(0, Math.round(b.count / maxCnt * 100));
+    return '<div class="gc-seg-row"><div class="gc-seg-range">' + b.start + '-' + b.end + '</div>' +
+      '<div class="gc-seg-track"><div class="gc-seg-fill" style="width:' + w + '%"></div></div>' +
+      '<div class="gc-seg-count">' + b.count + '人</div>' +
+      '<div class="gc-seg-cum">累计 ' + Math.round(cum / total * 100) + '%</div></div>';
+  }).join('');
+  host.innerHTML = '<div class="gc-seg-head"><span>分数段</span><span>人数分布</span><span>人数</span><span>累计</span></div>' + rows;
+}
+
+function renderCriticalStudents() {
+  const host = document.getElementById('gcCriticalWrap');
+  if (!host) return;
+  const s = computeStats();
+  if (!s.valid) { host.innerHTML = '<div class="gc-empty">暂无数据</div>'; return; }
+  const tiers = state.thresholds.slice().sort(function (a, b) { return b.min - a.min; });
+  const exc = tiers.length ? tiers[0].min : null;
+  const pass = tiers.length ? tiers[tiers.length - 1].min : null;
+  const near = 5;
+  const rows = [];
+  state.students.forEach(function (st) {
+    const v = num0((st.scores || {})[state.analyzeColId]);
+    if (v == null) return;
+    if (pass != null && v >= pass - near && v <= pass + near) rows.push({ st: st, v: v, type: '及格临界', line: pass });
+    if (exc != null && v >= exc - near && v <= exc + near) rows.push({ st: st, v: v, type: '优秀临界', line: exc });
+    if (pass != null && v < pass - near && v >= pass - 20) rows.push({ st: st, v: v, type: '待提升', line: pass });
+  });
+  const seen = {};
+  const unique = [];
+  rows.forEach(function (r) {
+    const key = String(r.st.no) + '|' + r.type;
+    if (seen[key]) return;
+    seen[key] = true;
+    unique.push(r);
+  });
+  unique.sort(function (a, b) { return Math.abs(a.v - a.line) - Math.abs(b.v - b.line); });
+  if (!unique.length) { host.innerHTML = '<div class="gc-empty">暂无明显临界生</div>'; return; }
+  host.innerHTML = '<table class="gc-critical-table"><thead><tr><th>学生</th><th>总分</th><th>类型</th><th>距线</th><th></th></tr></thead><tbody>' +
+    unique.slice(0, 12).map(function (r) {
+      const d = r.v - r.line;
+      return '<tr><td>' + r.st.name + '</td><td>' + r.v + '</td><td><span class="gc-critical-tag">' + r.type + '</span></td><td>' + (d > 0 ? '+' : '') + d + ' 分</td><td><button class="gc-link" data-gc-focus-no="' + r.st.no + '">查看</button></td></tr>';
+    }).join('') + '</tbody></table>';
+}
+
+function switchGcTab(name) {
+  document.querySelectorAll('.gc-tab').forEach(function (btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-gc-tab') === name);
+  });
+  document.querySelectorAll('[data-gc-panel]').forEach(function (panel) {
+    panel.hidden = panel.getAttribute('data-gc-panel') !== name;
+  });
+}
+
+function focusStudentByNo(no) {
+  const stu = state.students.find(function (s) {
+    return String(s.no).replace(/\s/g, '') === String(no).replace(/\s/g, '');
+  });
+  if (!stu) return;
+  state.focusedStudent = { no: stu.no, name: stu.name };
+  const input = document.getElementById('gcSearchInput');
+  if (input) input.value = String(stu.no);
+  switchGcTab('students');
+  renderAll();
+}
+
+function renderGradeListSimple() {
+  const host = document.getElementById('gcBarWrap');
+  if (!host) return;
+  const cnt = computeGradeCounts();
+  const segs = gradeRanges();
+  const total = segs.reduce(function (a, s) { return a + cnt[s.key]; }, 0);
+  const s = computeStats();
+  if (!total) { host.innerHTML = '<div class="gc-empty">暂无数据</div>'; return; }
+  const max = Math.max.apply(null, segs.map(function (x) { return cnt[x.key]; })) || 1;
+  const rows = segs.map(function (x) {
+    const n = cnt[x.key] || 0;
+    const p = total ? Math.round(n / total * 100) : 0;
+    const w = Math.max(2, Math.round(n / max * 100));
+    return '<div class="gc-grade-row"><div class="gc-grade-name"><i style="background:' + x.color + '"></i><span>' + x.name + '</span><small>' + x.seg + '分</small></div>' +
+      '<div class="gc-grade-track"><div class="gc-grade-fill" style="width:' + w + '%;background:' + x.color + '"></div></div>' +
+      '<div class="gc-grade-count">' + n + '人 · ' + p + '%</div></div>';
+  }).join('');
+  host.innerHTML = '<div class="gc-grade-list">' + rows + '</div>' +
+    '<div class="gc-grade-total">共 ' + total + ' 人 · 及格率 ' + (s.valid ? ((s.passRate * 100).toFixed(1) + '%') : '—') +
+    ' · 优秀率 ' + (s.valid ? ((s.excellentRate * 100).toFixed(1) + '%') : '—') + '</div>';
+}
+
 function renderStatsAndCharts() {
   renderStatCards();
-  renderBarChart();
+  renderGradeListSimple();
   renderPieChart();
-  renderSummaryTable();
   renderFocusedStudentPanel();
 }
 /* ---------- 导入状态提示：始终根据实际数据状态显示（未导入 → 引导文案；有数据 → 文件名+人数+列数） ---------- */
@@ -2289,8 +2508,20 @@ function renderAll() {
   syncThresholdInputs();
   rebuildAnalyzeSelect();
   renderStatsAndCharts();
+  renderScoreDistribution();
+  renderSubjectOverview();
+  renderWeakSubjects();
+  renderCriticalStudents();
   renderTable();
   updateImportHint();
+  const kpiCol = document.getElementById('gcKpiCol');
+  if (kpiCol) kpiCol.textContent = state.analyzeColId || '—';
+  const reportHint = document.getElementById('gcReportHint');
+  if (reportHint) {
+    reportHint.textContent = (state.focusedStudent && state.focusedStudent.name)
+      ? '当前学生：' + state.focusedStudent.name + '，可直接导出学生报告。'
+      : '学生报告需要先在「学生」页签查找一名学生。';
+  }
 }
 
 /* ---------- 导出 ---------- */
@@ -2575,6 +2806,72 @@ async function exportPdf() {
   }
 }
 
+/* ---------- 学生报告 PDF ---------- */
+async function exportStudentReport() {
+  const stu = getFocusedStudent();
+  const score = getFocusedScore();
+  if (!stu || score == null) {
+    await gcAlert('请先在「学生」页签查找并选择一名学生。');
+    return;
+  }
+  const ok = await gcConfirm('确定导出「' + stu.name + '」的学生成绩报告 PDF 吗？', '导出学生报告');
+  if (!ok) return;
+  if (typeof window.html2canvas === 'undefined' || !window.jspdf) {
+    await gcAlert('PDF 导出库没有加载成功，请刷新页面后重试。');
+    return;
+  }
+  const stats = computeStats();
+  const rank = getFocusedRank();
+  const perc = getFocusedPercentile();
+  const grade = getFocusedGrade();
+  const cols = state.scoreCols || [];
+  const rows = cols.map(function (c) {
+    const v = num0((stu.scores || {})[c.id]);
+    const ps = perColStats(c.id);
+    const diff = (v != null && ps && ps.mean != null) ? (v - ps.mean) : null;
+    return '<tr><td>' + c.label + '</td><td>' + (v == null ? '—' : v) + '</td><td>' +
+      (ps && ps.mean != null ? ps.mean.toFixed(1) : '—') + '</td><td>' +
+      (diff == null ? '—' : (diff > 0 ? '+' : '') + diff.toFixed(1)) + '</td></tr>';
+  }).join('');
+  const cls = (state.fileName || '成绩分析').replace(/\.(xlsx|xls|csv)$/i, '');
+  const root = document.createElement('div');
+  root.id = 'gcStudentPrintRoot';
+  root.style.cssText = 'position:fixed;left:-10000px;top:0;width:760px;background:#fff;padding:36px 40px;font-family:"Microsoft YaHei",sans-serif;color:#1f2933;';
+  root.innerHTML =
+    '<div style="border-bottom:2px solid #1e5a5e;padding-bottom:12px;margin-bottom:18px;">' +
+      '<div style="font-size:12px;color:#6b7c85;">' + cls + '</div>' +
+      '<h1 style="margin:6px 0 0;font-size:24px;color:#1e5a5e;">学生成绩报告</h1>' +
+    '</div>' +
+    '<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px;">' +
+      '<div style="flex:1;min-width:160px;padding:14px 16px;background:#f3f8f8;border-radius:10px;"><div style="font-size:12px;color:#6b7c85;">学生</div><div style="font-size:20px;font-weight:700;margin-top:4px;">' + stu.name + '</div><div style="font-size:12px;color:#6b7c85;margin-top:2px;">学号 ' + String(stu.no).replace(/\s/g, '') + '</div></div>' +
+      '<div style="flex:1;min-width:160px;padding:14px 16px;background:#f3f8f8;border-radius:10px;"><div style="font-size:12px;color:#6b7c85;">总分</div><div style="font-size:20px;font-weight:700;margin-top:4px;">' + (Number.isInteger(score) ? score : score.toFixed(1)) + '</div><div style="font-size:12px;color:#6b7c85;margin-top:2px;">' + (grade ? grade.name : '—') + ' · 班级第 ' + (rank == null ? '—' : rank) + ' 名</div></div>' +
+      '<div style="flex:1;min-width:160px;padding:14px 16px;background:#f3f8f8;border-radius:10px;"><div style="font-size:12px;color:#6b7c85;">班级位置</div><div style="font-size:20px;font-weight:700;margin-top:4px;">' + (perc == null ? '—' : '超过 ' + perc.toFixed(0) + '%') + '</div><div style="font-size:12px;color:#6b7c85;margin-top:2px;">实考 ' + stats.scored + ' 人</div></div>' +
+    '</div>' +
+    '<h3 style="font-size:15px;margin:0 0 8px;">各科成绩与班级均分</h3>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="background:#eef5f5;"><th style="padding:8px;border:1px solid #d9e4e4;text-align:left;">科目</th><th style="padding:8px;border:1px solid #d9e4e4;">个人</th><th style="padding:8px;border:1px solid #d9e4e4;">班均</th><th style="padding:8px;border:1px solid #d9e4e4;">与班均差</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div style="margin-top:18px;padding:12px 14px;background:#f7faf9;border-radius:9px;font-size:12px;color:#5b6b72;line-height:1.7;">说明：本报告由浏览器本地生成，数据仅来自当前导入的成绩表。' + (grade ? '当前等级：<b style="color:#1e5a5e;">' + grade.name + '</b>。' : '') + '</div>';
+  document.body.appendChild(root);
+  try {
+    const canvas = await window.html2canvas(root, { scale: 2, backgroundColor: '#ffffff', useCORS: false, logging: false });
+    const img = canvas.toDataURL('image/jpeg', 0.92);
+    const jsPDF = window.jspdf.jsPDF;
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pw = pdf.internal.pageSize.getWidth();
+    const ph = pdf.internal.pageSize.getHeight();
+    const margin = 10;
+    const aw = pw - margin * 2, ah = ph - margin * 2;
+    const ratio = Math.min(aw / canvas.width, ah / canvas.height);
+    const w = canvas.width * ratio, h = canvas.height * ratio;
+    pdf.addImage(img, 'JPEG', (pw - w) / 2, (ph - h) / 2, w, h, undefined, 'FAST');
+    const safe = (stu.name || '学生').replace(/[\\/:*?"<>|]+/g, '_');
+    pdf.save(cls + '-' + safe + '-成绩报告.pdf');
+  } catch (err) {
+    await gcAlert('导出学生报告失败：' + ((err && err.message) || err));
+  } finally {
+    root.remove();
+  }
+}
+
 /* ---------- 事件绑定 ---------- */
 async function bindGlobalEvents() {
   /* ---------- 统一认证初始化（requireLogin 永远不踢人，工具始终可用） ---------- */
@@ -2671,6 +2968,28 @@ async function bindGlobalEvents() {
     }, 180);
   });
   document.getElementById('gcSearchNext').addEventListener('click', doLookup);
+
+  // 四页签
+  document.querySelectorAll('[data-gc-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () { switchGcTab(btn.getAttribute('data-gc-tab')); });
+  });
+  // 一分一段步长
+  const segStep = document.getElementById('gcSegStep');
+  if (segStep) segStep.addEventListener('change', renderScoreDistribution);
+  // 学科满分
+  const subjectFull = document.getElementById('gcSubjectFullMark');
+  if (subjectFull) subjectFull.addEventListener('change', renderSubjectOverview);
+  // 临界生“查看” → 定位学生
+  const critWrap = document.getElementById('gcCriticalWrap');
+  if (critWrap) critWrap.addEventListener('click', function (e) {
+    if (!(e.target instanceof Element)) return;
+    const btn = e.target.closest('[data-gc-focus-no]');
+    if (!btn) return;
+    focusStudentByNo(btn.getAttribute('data-gc-focus-no'));
+  });
+  // 学生报告
+  const stuPdfBtn = document.getElementById('gcExportStudentPdf');
+  if (stuPdfBtn) stuPdfBtn.addEventListener('click', exportStudentReport);
 
   // 导出（Excel 按钮已按用户要求删除，故仅当 DOM 存在时才绑定，避免报错）
   const pdfBtn = document.getElementById('gcExportPdf');

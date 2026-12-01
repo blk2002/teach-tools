@@ -1,0 +1,604 @@
+/* ============================================================
+   成绩分析器 · 四页签改版样式
+   ============================================================ */
+
+.gc-page {
+  max-width: 1440px;
+}
+
+.gc-import-card {
+  padding: 20px 22px;
+}
+
+.gc-import-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.gc-import-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gc-import-actions #gcImportHint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.gc-advanced {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.gc-advanced summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.gc-advanced summary:hover {
+  color: var(--primary);
+}
+
+.gc-threshold-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.gc-analyze-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.gc-mini-select {
+  padding: 5px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: #fff;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.gc-threshold-tip {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------- 页签 ---------- */
+.gc-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 18px 0 14px;
+  padding: 4px;
+  background: rgba(30, 90, 94, 0.06);
+  border-radius: 12px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.gc-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 20px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .18s ease;
+}
+
+.gc-tab:hover {
+  color: var(--primary);
+}
+
+.gc-tab.active {
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(30, 90, 94, 0.14);
+}
+
+.gc-tab[hidden] {
+  display: none;
+}
+
+.gc-panel[hidden] {
+  display: none !important;
+}
+
+.gc-panel {
+  animation: gcFadeIn .2s ease;
+}
+
+@keyframes gcFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 通用区块标题 ---------- */
+.gc-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.gc-section-head h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.gc-section-head > span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------- 核心指标 ---------- */
+.gc-kpi-card {
+  padding: 18px 20px;
+}
+
+.gc-stat-cards.gc-stat-cards--six {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gc-stat-cards--six .gc-stat {
+  min-height: 84px;
+  padding: 12px 14px;
+}
+
+.gc-stat-cards--six .gc-stat .val {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.gc-stat-cards--six .gc-stat .lbl {
+  font-size: 12px;
+}
+
+.gc-stat-cards--six .gc-stat .sub {
+  font-size: 11px;
+}
+
+.gc-more-stats {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: rgba(30, 90, 94, 0.045);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.gc-more-stats b {
+  color: var(--text-primary);
+}
+
+/* ---------- 概览栅格 ---------- */
+.gc-overview-grid {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.gc-overview-grid > .card {
+  margin: 0;
+}
+
+/* ---------- 一分一段 ---------- */
+.gc-seg-head,
+.gc-seg-row {
+  display: grid;
+  grid-template-columns: 78px minmax(80px, 1fr) 54px 62px;
+  gap: 10px;
+  align-items: center;
+}
+
+.gc-seg-head {
+  padding: 0 4px 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.gc-seg-row {
+  padding: 6px 4px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.05);
+  font-size: 12px;
+}
+
+.gc-seg-row:hover {
+  background: rgba(30, 90, 94, 0.035);
+}
+
+.gc-seg-range {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gc-seg-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(30, 90, 94, 0.08);
+  overflow: hidden;
+}
+
+.gc-seg-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1e5a5e, #4f9b9e);
+  transition: width .35s ease;
+}
+
+.gc-seg-count {
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.gc-seg-cum {
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 等级分布（横向列表） ---------- */
+.gc-grade-list {
+  display: grid;
+  gap: 9px;
+}
+
+.gc-grade-row {
+  display: grid;
+  grid-template-columns: 104px minmax(60px, 1fr) 86px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.gc-grade-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.gc-grade-name i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.gc-grade-name small {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 10px;
+  margin-left: auto;
+}
+
+.gc-grade-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.gc-grade-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width .35s ease;
+}
+
+.gc-grade-count {
+  text-align: right;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gc-grade-total {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-color);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* ---------- 学科对比 ---------- */
+.gc-subject-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.gc-subject-table th,
+.gc-subject-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  text-align: center;
+}
+
+.gc-subject-table th {
+  background: rgba(30, 90, 94, 0.05);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.gc-subject-table th:first-child,
+.gc-subject-table td:first-child {
+  text-align: left;
+}
+
+.gc-subject-table tbody tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.015);
+}
+
+.gc-subject-table tbody tr:hover {
+  background: rgba(30, 90, 94, 0.045);
+}
+
+.gc-subject-note {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.gc-subject-bars {
+  margin-top: 16px;
+  display: grid;
+  gap: 9px;
+}
+
+.gc-subject-bar-row {
+  display: grid;
+  grid-template-columns: 64px minmax(80px, 1fr) 56px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.gc-subject-bar-name {
+  color: var(--text-secondary);
+}
+
+.gc-subject-bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(30, 90, 94, 0.08);
+  overflow: hidden;
+}
+
+.gc-subject-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1e5a5e, #7bb7b9);
+}
+
+.gc-subject-bar-val {
+  text-align: right;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 学科短板 ---------- */
+.gc-weak-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gc-weak-card {
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #fff;
+}
+
+.gc-weak-card h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.gc-weak-card .gc-weak-avg {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.gc-weak-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.05);
+}
+
+.gc-weak-row:last-child {
+  border-bottom: none;
+}
+
+.gc-weak-row b {
+  color: var(--text-primary);
+}
+
+/* ---------- 临界生 ---------- */
+.gc-critical-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.gc-critical-table th,
+.gc-critical-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  text-align: left;
+}
+
+.gc-critical-table th {
+  background: rgba(30, 90, 94, 0.05);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.gc-critical-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(214, 119, 58, 0.12);
+  color: #a85a20;
+  font-size: 11px;
+}
+
+.gc-link {
+  border: none;
+  background: none;
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+.gc-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 学生页 ---------- */
+.gc-search-card {
+  padding: 16px 20px;
+}
+
+.gc-search-row {
+  display: flex;
+  gap: 10px;
+}
+
+.gc-search-row input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  font-size: 13px;
+  outline: none;
+}
+
+.gc-search-row input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(30, 90, 94, 0.1);
+}
+
+#gcSearchTip {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+#gcFocusedStudentPanel {
+  margin: 16px 0;
+}
+
+#gcFocusedStudentPanel .gc-empty-focus {
+  padding: 16px 18px;
+  border: 1px dashed var(--border-color);
+  border-radius: 10px;
+  background: rgba(30, 90, 94, 0.03);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ---------- 报告页 ---------- */
+.gc-report-card {
+  padding: 22px 24px;
+}
+
+.gc-report-desc {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 760px;
+}
+
+.gc-report-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gc-report-hint {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------- 空状态 ---------- */
+.gc-empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.gc-muted {
+  color: var(--text-muted);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1100px) {
+  .gc-stat-cards.gc-stat-cards--six {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gc-overview-grid {
+    grid-template-columns: 1fr;
+  }
+  .gc-weak-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .gc-stat-cards.gc-stat-cards--six {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gc-import-head {
+    flex-direction: column;
+  }
+  .gc-weak-grid {
+    grid-template-columns: 1fr;
+  }
+  .gc-seg-head,
+  .gc-seg-row {
+    grid-template-columns: 64px minmax(60px, 1fr) 46px 54px;
+    gap: 6px;
+  }
+  .gc-subject-table {
+    font-size: 12px;
+  }
+}
