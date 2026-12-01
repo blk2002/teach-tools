@@ -670,7 +670,8 @@ var toolPaths = {
   'random-picker':   'tools/random-picker/index.html',
   'timer':           'tools/timer/index.html',
   'grade-calculator':'tools/grade-calculator/index.html',
-  'comment-assistant':'tools/comment-assistant/index.html'
+  'comment-assistant':'tools/comment-assistant/index.html',
+  'sports-entry':    'tools/sports-entry/index.html'
 };
 function openTool(toolId) {
   var path = toolPaths[toolId];
