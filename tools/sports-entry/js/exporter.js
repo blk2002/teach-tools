@@ -126,13 +126,13 @@
   };
 
   EX.roster = async function (payload) {
-    const students = payload.students;
+    const groups = payload.groups || [];
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('报名名单');
-    const cols = [8, 12, 8, 16, 16];
+    const cols = [8, 18, 10, 42];
     ws.columns = cols.map(function (w) { return { width: w }; });
 
-    ws.mergeCells(1, 1, 1, 5);
+    ws.mergeCells(1, 1, 1, 4);
     const title = ws.getCell(1, 1);
     title.value = (payload.className || '班级') + ' · 运动会报名名单';
     styleCell(title, {
@@ -141,7 +141,7 @@
     });
     ws.getRow(1).height = 30;
 
-    ws.mergeCells(2, 1, 2, 5);
+    ws.mergeCells(2, 1, 2, 4);
     const sub = ws.getCell(2, 1);
     sub.value = '男生 ' + payload.boys + ' 人 · 女生 ' + payload.girls + ' 人 · 每人最多 ' + payload.maxEvents + ' 个单项';
     styleCell(sub, {
@@ -150,7 +150,7 @@
     });
     ws.getRow(2).height = 20;
 
-    const head = ['序号', '姓名', '性别', '项目 1', '项目 2'];
+    const head = ['序号', '项目', '名额', '参赛学生'];
     head.forEach(function (v, i) {
       const c = ws.getCell(4, i + 1);
       c.value = v;
@@ -163,22 +163,23 @@
     });
     ws.getRow(4).height = 24;
 
-    students.forEach(function (st, i) {
+    groups.forEach(function (g, i) {
       const r = 5 + i;
-      const vals = [i + 1, st.name, st.gender, st.events[0] || '', st.events[1] || ''];
+      const vals = [i + 1, g.event, g.count + '/' + g.quota, g.names.length ? g.names.join('、') : '—'];
       vals.forEach(function (v, c) {
         const cell = ws.getCell(r, c + 1);
         cell.value = v;
+        const badQuota = c === 2 && g.count !== g.quota;
         styleCell(cell, {
-          font: { name: '微软雅黑', size: 10, color: { argb: TEXT_COLOR } },
-          alignment: { horizontal: c === 1 ? 'left' : 'center', vertical: 'middle' },
+          font: { name: '微软雅黑', size: 10, color: { argb: badQuota ? 'FFB03A3A' : TEXT_COLOR } },
+          alignment: { horizontal: c === 3 ? 'left' : (c === 1 ? 'left' : 'center'), vertical: 'middle', wrapText: c === 3 },
           border: true
         });
       });
-      ws.getRow(r).height = 22;
+      ws.getRow(r).height = g.names.length > 3 ? 30 : 24;
     });
 
-    const last = 4 + students.length;
+    const last = 4 + groups.length;
     ws.pageSetup = {
       paperSize: 9,
       orientation: 'portrait',
@@ -188,7 +189,7 @@
       horizontalCentered: true,
       margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 }
     };
-    ws.printArea = 'A1:E' + last;
+    ws.printArea = 'A1:D' + last;
 
     const buffer = await wb.xlsx.writeBuffer();
     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

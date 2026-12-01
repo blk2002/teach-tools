@@ -106,10 +106,10 @@
       if (titleInput) titleInput.value = defaultTitle();
       const notes = $('#seNotes');
       if (notes) notes.value = defaultNotes(schedule);
-      if (schedule.days.length > 2) {
-        setMsg($('#sePreviewMsg'), '当前只支持两天双栏预览，已使用前两天的数据。', 'error');
-      } else if (schedule.missing.length) {
+      if (schedule.missing.length) {
         setMsg($('#sePreviewMsg'), '有 ' + schedule.missing.length + ' 条记录未在分组表中找到，相关格会留空。', 'error');
+      } else if (schedule.days.length > 2) {
+        setMsg($('#sePreviewMsg'), '已按 ' + schedule.days.length + ' 天分栏；PDF 会整体缩放到一页。', 'ok');
       } else {
         setMsg($('#sePreviewMsg'), '');
       }
@@ -173,15 +173,9 @@
     return html;
   }
 
-  function renderPreview() {
-    const schedule = ST.schedule;
-    if (!schedule) return;
-    const settings = getSettings();
+  function buildScheduleHtml(schedule, settings, title, notes) {
     const cols = SE.exporter.columns(settings);
-    const days = schedule.days.slice(0, 2);
-    const title = ($('#seScheduleTitle') && $('#seScheduleTitle').value) || defaultTitle();
-    const notes = ($('#seNotes') && $('#seNotes').value) || '';
-
+    const days = schedule.days;
     const labels = days.map(function (d) { return d.day; });
     const range = labels.length > 1 ? labels[0] + ' — ' + labels[labels.length - 1] : (labels[0] || '');
     const shownTime = days.reduce(function (s, d) { return s + d.timeGroups.length; }, 0);
@@ -197,10 +191,19 @@
     if (notes.trim()) {
       html += '<div class="se-preview__notes"><div class="se-preview__notes-title">说明</div>' + esc(notes) + '</div>';
     }
+    return html;
+  }
+
+  function renderPreview() {
+    const schedule = ST.schedule;
+    if (!schedule) return;
+    const settings = getSettings();
+    const title = ($('#seScheduleTitle') && $('#seScheduleTitle').value) || defaultTitle();
+    const notes = ($('#seNotes') && $('#seNotes').value) || '';
     const box = $('#sePreview');
     if (box) {
       box.className = 'se-preview se-spacing-' + settings.spacing + ' se-colwidth-' + settings.colWidth;
-      box.innerHTML = html;
+      box.innerHTML = buildScheduleHtml(schedule, settings, title, notes);
     }
   }
 
@@ -210,6 +213,11 @@
       U.toast('Excel 导出库没有加载成功，请刷新页面后重试', 'error');
       return;
     }
+    let confirmMsg = '确定要导出「赛程表 xlsx」吗？';
+    if (ST.schedule.days.length > 2) {
+      confirmMsg = 'xlsx 模板目前按两天排版，超过两天只会导出前两天；PDF 会包含全部天数。\n\n' + confirmMsg;
+    }
+    if (!window.confirm(confirmMsg)) return;
     const settings = getSettings();
     const title = ($('#seScheduleTitle') && $('#seScheduleTitle').value) || defaultTitle();
     const notes = ($('#seNotes') && $('#seNotes').value) || '';
@@ -223,6 +231,68 @@
     } catch (e) {
       console.error('[SE] schedule export error:', e);
       U.toast('导出失败：' + (e.message || e), 'error');
+    }
+  }
+
+  async function exportPdf() {
+    if (!ST.schedule) { U.toast('请先生成赛程表', 'warn'); return; }
+    if (typeof window.html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+      U.toast('PDF 导出库没有加载成功，请刷新页面后重试', 'error');
+      return;
+    }
+    if (!window.confirm('确定要导出「赛程表 PDF（横向）」吗？')) return;
+    const btn = $('#seExportPdfBtn');
+    const oldText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '正在生成 PDF…'; }
+
+    const settings = getSettings();
+    const title = ($('#seScheduleTitle') && $('#seScheduleTitle').value) || defaultTitle();
+    const notes = ($('#seNotes') && $('#seNotes').value) || '';
+    const baseWidth = Math.max(1400, Math.min(3000, ST.schedule.days.length * 600));
+    const root = document.createElement('div');
+    root.className = 'se-preview se-pdf-root se-spacing-' + settings.spacing + ' se-colwidth-' + settings.colWidth;
+    root.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + baseWidth + 'px;background:#ffffff;border:none;border-radius:0;margin:0;padding:24px;overflow:visible;box-shadow:none;';
+    root.innerHTML = buildScheduleHtml(ST.schedule, settings, title, notes);
+    document.body.appendChild(root);
+
+    try {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+      // 先量内容高度，再按 A4 横向比例把画布加宽，减少左右留白
+      await new Promise(function (r) { setTimeout(r, 60); });
+      const contentHeight = root.scrollHeight || root.offsetHeight || 1400;
+      const targetWidth = Math.max(baseWidth, Math.min(3000, Math.round(contentHeight * 297 / 210)));
+      root.style.width = targetWidth + 'px';
+      await new Promise(function (r) { setTimeout(r, 80); });
+
+      const canvas = await window.html2canvas(root, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false
+      });
+      const img = canvas.toDataURL('image/png');
+      const jsPDF = window.jspdf.jsPDF;
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 4;
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
+      const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+      const w = canvas.width * ratio;
+      const h = canvas.height * ratio;
+      pdf.addImage(img, 'PNG', (pageW - w) / 2, (pageH - h) / 2, w, h);
+      pdf.setProperties({ title: title || '运动会赛程表' });
+      pdf.save((ST.schedule.classInfo.displayName || '班级') + '_赛程表_' + U.stamp() + '.pdf');
+      U.toast('PDF 已生成（横向 A4）', 'success');
+    } catch (e) {
+      console.error('[SE] pdf export error:', e);
+      U.toast('PDF 导出失败：' + (e.message || e), 'error');
+    } finally {
+      if (root.parentNode) root.parentNode.removeChild(root);
+      if (btn) { btn.disabled = false; btn.textContent = oldText || '导出赛程表 PDF（横向）'; }
     }
   }
 
@@ -255,5 +325,7 @@
     if (refresh) refresh.addEventListener('click', renderPreview);
     const exp = $('#seExportScheduleBtn');
     if (exp) exp.addEventListener('click', exportSchedule);
+    const pdfBtn = $('#seExportPdfBtn');
+    if (pdfBtn) pdfBtn.addEventListener('click', exportPdf);
   };
 })();

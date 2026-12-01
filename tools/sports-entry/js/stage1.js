@@ -28,6 +28,19 @@
     'softball': { situp: 0.45, run50: 0.35, height: 0.2 }
   };
 
+  function weightsForEvent(ev) {
+    if (EVENT_WEIGHTS[ev.key]) return EVENT_WEIGHTS[ev.key];
+    const n = String(ev.name || '');
+    if (/800|八百/.test(n)) return { run400: 0.5, rope: 0.3, situp: 0.2 };
+    if (/400|四百/.test(n)) return { run50: 0.2, run400: 0.8 };
+    if (/200|二百/.test(n)) return { run50: 0.3, run100: 0.2, run200: 0.5 };
+    if (/100|一百/.test(n)) return { run50: 0.4, run100: 0.6 };
+    if (/60|六十|50|五十|跑/.test(n)) return { run50: 1 };
+    if (/跳/.test(n)) return { run50: 0.35, rope: 0.35, sitReach: 0.3 };
+    if (/球|投|推|掷/.test(n)) return { situp: 0.55, run50: 0.25, height: 0.2 };
+    return { run50: 0.4, rope: 0.3, situp: 0.3 };
+  }
+
   function $(sel) { return U.$(sel); }
   function escapeHtml(s) { return U.escapeHtml(s); }
 
@@ -42,10 +55,6 @@
 
   function genderStudents(g) {
     return ST.students.filter(function (s) { return s.gender === g; });
-  }
-
-  function selectedStudents() {
-    return ST.students.filter(function (s) { return s.selected; });
   }
 
   function setMsg(el, text, type) {
@@ -180,7 +189,7 @@
   function renderEventTable() {
     const box = $('#seEventTable');
     if (!box) return;
-    let html = '<table class="se-table"><thead><tr><th>启用</th><th class="se-left">项目</th><th>类型</th><th>男生名额</th><th>女生名额</th></tr></thead><tbody>';
+    let html = '<table class="se-table"><thead><tr><th>启用</th><th class="se-left">项目</th><th>类型</th><th>男生名额</th><th>女生名额</th><th>操作</th></tr></thead><tbody>';
     stateEvents().forEach(function (e) {
       const type = e.teamOnly ? '接力（只输出队伍行）' : (e.category === 'track' ? '径赛' : '田赛');
       html += '<tr>' +
@@ -189,11 +198,57 @@
         '<td>' + type + '</td>' +
         '<td>' + (e.teamOnly ? '—' : '<input type="number" min="0" max="30" value="' + e.boys + '" data-role="boys" data-key="' + e.key + '">') + '</td>' +
         '<td>' + (e.teamOnly ? '—' : '<input type="number" min="0" max="30" value="' + e.girls + '" data-role="girls" data-key="' + e.key + '">') + '</td>' +
+        '<td>' + (e.custom ? '<button type="button" class="se-mini-btn se-mini-btn--danger" data-role="delete-event" data-key="' + e.key + '">删除</button>' : '<span class="se-empty-names">—</span>') + '</td>' +
         '</tr>';
     });
     html += '</tbody></table>';
-    html += '<p class="se-hint" style="margin-top:8px;">没有直接成绩的项目（跳高/跳远/实心球/垒球/800 米）会用 50 米、跳绳、坐位体前屈、仰卧起坐等指标做替代评分。</p>';
+    html += '<p class="se-hint" style="margin-top:8px;">没有直接成绩的项目（跳高/跳远/实心球/垒球/800 米）会用 50 米、跳绳、坐位体前屈、仰卧起坐等指标做替代评分；自定义项目会按名称自动匹配。</p>';
     box.innerHTML = html;
+  }
+
+  function addCustomEvent() {
+    const nameEl = $('#seNewEventName');
+    const name = nameEl ? nameEl.value.trim() : '';
+    if (!name) { U.toast('请输入项目名称', 'warn'); if (nameEl) nameEl.focus(); return; }
+    if (ST.events.some(function (e) { return e.name === name; })) {
+      U.toast('项目「' + name + '」已经存在', 'warn');
+      return;
+    }
+    const category = ($('#seNewEventCategory') && $('#seNewEventCategory').value === 'field') ? 'field' : 'track';
+    const boys = Math.max(0, Number($('#seNewEventBoys') && $('#seNewEventBoys').value) || 0);
+    const girls = Math.max(0, Number($('#seNewEventGirls') && $('#seNewEventGirls').value) || 0);
+    const ev = {
+      key: U.uid('custom'),
+      name: name,
+      category: category,
+      boys: boys,
+      girls: girls,
+      enabled: true,
+      teamOnly: false,
+      custom: true
+    };
+    const relayIdx = ST.events.findIndex(function (e) { return e.teamOnly; });
+    if (relayIdx >= 0) ST.events.splice(relayIdx, 0, ev);
+    else ST.events.push(ev);
+    renderEventTable();
+    updateConstraintMsg();
+    if ($('#seResultCard') && !$('#seResultCard').hidden) renderResult();
+    if (nameEl) { nameEl.value = ''; nameEl.focus(); }
+    U.toast('已添加项目：' + name, 'success');
+  }
+
+  function deleteCustomEvent(key) {
+    const ev = eventByKey(key);
+    if (!ev || !ev.custom) return;
+    ST.events = ST.events.filter(function (e) { return e.key !== key; });
+    ST.students.forEach(function (s) {
+      s.events = s.events.filter(function (k) { return k !== key; });
+      if (!s.events.length) s.selected = false;
+    });
+    renderEventTable();
+    updateConstraintMsg();
+    if ($('#seResultCard') && !$('#seResultCard').hidden) renderResult();
+    U.toast('已删除项目：' + ev.name, 'info');
   }
 
   function updateConstraintMsg() {
@@ -258,7 +313,7 @@
       genderStudents(g).forEach(function (s) {
         s.scores = {};
         enabledEvents().forEach(function (ev) {
-          const weights = EVENT_WEIGHTS[ev.key] || {};
+          const weights = weightsForEvent(ev);
           let sum = 0, wsum = 0;
           const parts = [];
           Object.keys(weights).forEach(function (m) {
@@ -387,77 +442,217 @@
     });
   }
 
-  function validateAndRender() {
-    const chips = [];
+  function collectGroups() {
+    const groups = { '男': {}, '女': {} };
+    ['男', '女'].forEach(function (g) {
+      enabledEvents().forEach(function (ev) { groups[g][ev.key] = []; });
+      genderStudents(g).forEach(function (s) {
+        if (!s.selected) return;
+        s.events.forEach(function (k) {
+          if (!groups[g][k]) groups[g][k] = [];
+          groups[g][k].push({ student: s, score: (s.scores[k] || {}).score || 0 });
+        });
+      });
+      Object.keys(groups[g]).forEach(function (k) {
+        groups[g][k].sort(function (a, b) {
+          return b.score - a.score || a.student.name.localeCompare(b.student.name, 'zh');
+        });
+      });
+    });
+    return groups;
+  }
+
+  function computeValidation() {
+    const groups = collectGroups();
     const boys = genderStudents('男').filter(function (s) { return s.selected; });
     const girls = genderStudents('女').filter(function (s) { return s.selected; });
-    let bad = false;
-
-    function chip(text, ok) {
-      if (!ok) bad = true;
-      chips.push('<span class="se-chip ' + (ok ? 'is-ok' : 'is-bad') + '">' + text + '</span>');
-    }
-
-    chip('男生 ' + boys.length + '/' + ST.constraints.boys, boys.length === ST.constraints.boys);
-    chip('女生 ' + girls.length + '/' + ST.constraints.girls, girls.length === ST.constraints.girls);
+    const issues = [];
+    const boysOk = boys.length === ST.constraints.boys;
+    const girlsOk = girls.length === ST.constraints.girls;
+    if (!boysOk) issues.push('男生 ' + boys.length + '/' + ST.constraints.boys);
+    if (!girlsOk) issues.push('女生 ' + girls.length + '/' + ST.constraints.girls);
 
     enabledEvents().forEach(function (ev) {
       ['男', '女'].forEach(function (g) {
-        const count = (g === '男' ? boys : girls).filter(function (s) { return s.events.indexOf(ev.key) >= 0; }).length;
+        const count = (groups[g][ev.key] || []).length;
         const quota = Number((g === '男' ? ev.boys : ev.girls) || 0);
-        chip(ev.name + ' ' + g + ' ' + count + '/' + quota, count === quota);
+        if (count !== quota) issues.push(ev.name + ' ' + g + ' ' + count + '/' + quota);
       });
     });
 
-    let over = 0, dup = 0;
+    let over = 0, dup = 0, short = 0;
     ST.students.forEach(function (s) {
       if (!s.selected) return;
       if (s.events.length > ST.constraints.maxEvents) over++;
+      if (s.events.length < ST.constraints.maxEvents) short++;
       const seen = {};
       s.events.forEach(function (k) { if (seen[k]) dup++; seen[k] = true; });
     });
-    chip('超过 ' + ST.constraints.maxEvents + ' 项 ' + over + ' 人', over === 0);
-    chip('重复项目 ' + dup + ' 处', dup === 0);
+    if (over) issues.push('超过 ' + ST.constraints.maxEvents + ' 项 ' + over + ' 人');
+    if (dup) issues.push('重复项目 ' + dup + ' 处');
+    if (short) issues.push('未报满 ' + ST.constraints.maxEvents + ' 项 ' + short + ' 人');
 
-    if (!bad) chips.push('<span class="se-chip is-ok">✅ 约束全部满足</span>');
-    const box = $('#seValidation');
-    if (box) box.innerHTML = chips.join('');
-
-    const table = $('#seRosterTable');
-    if (table) table.innerHTML = rosterHtml();
-    return !bad;
+    return {
+      groups: groups, boys: boys, girls: girls, issues: issues,
+      boysOk: boysOk, girlsOk: girlsOk,
+      ok: boysOk && girlsOk && issues.length === 0
+    };
   }
 
-  function rosterHtml() {
-    const list = ST.students.slice().sort(function (a, b) {
-      if (a.gender !== b.gender) return a.gender === '男' ? -1 : 1;
-      return a.name.localeCompare(b.name, 'zh');
-    });
-    const opts = function (genderKey, selectedKey, slot) {
-      let s = '<option value="">—</option>';
+  function renderSummary(v) {
+    const box = $('#seValidation');
+    if (!box) return;
+    box.className = 'se-summary ' + (v.ok ? 'is-ok' : 'is-bad');
+    if (v.ok) {
+      box.innerHTML = '✅ 男生 ' + v.boys.length + '/' + ST.constraints.boys +
+        ' · 女生 ' + v.girls.length + '/' + ST.constraints.girls +
+        ' · 项目名额全部满足';
+      return;
+    }
+    let html = '<b>男生 ' + v.boys.length + '/' + ST.constraints.boys +
+      '</b> · <b>女生 ' + v.girls.length + '/' + ST.constraints.girls +
+      '</b> · ' + v.issues.length + ' 处需要调整';
+    html += '<details class="se-issue-details"><summary>查看问题</summary><ul>';
+    v.issues.slice(0, 14).forEach(function (x) { html += '<li>' + escapeHtml(x) + '</li>'; });
+    html += '</ul></details>';
+    box.innerHTML = html;
+  }
+
+  function renderEventRoster(v) {
+    const box = $('#seEventRoster');
+    if (!box) return;
+    const sections = [
+      { gender: '男', title: '男生项目', sectionCls: 'se-event-section--boy', headCls: '' },
+      { gender: '女', title: '女生项目', sectionCls: 'se-event-section--girl', headCls: ' se-event-section__head--girl' }
+    ];
+    let html = '';
+    sections.forEach(function (sec) {
+      const selectedCount = genderStudents(sec.gender).filter(function (s) { return s.selected; }).length;
+      html += '<div class="se-event-section ' + sec.sectionCls + '">';
+      html += '<div class="se-event-section__head' + sec.headCls + '"><span>' + sec.title + '</span><span class="se-event-section__meta">' + selectedCount + ' 人 · ' + enabledEvents().length + ' 项</span></div>';
+      html += '<table class="se-event-table"><thead><tr><th>项目</th><th class="se-col-quota">名额</th><th>参赛学生</th></tr></thead><tbody>';
       enabledEvents().forEach(function (ev) {
-        s += '<option value="' + ev.key + '"' + (ev.key === selectedKey ? ' selected' : '') + '>' + escapeHtml(ev.name) + '</option>';
+        const list = v.groups[sec.gender][ev.key] || [];
+        const quota = Number((sec.gender === '男' ? ev.boys : ev.girls) || 0);
+        html += '<tr><td class="se-event-name">' + escapeHtml(ev.name) + '</td>';
+        html += '<td class="se-col-quota"><span class="se-quota ' + (list.length === quota ? '' : 'is-bad') + '">' + list.length + '/' + quota + '</span></td>';
+        html += '<td>';
+        if (ST.editMode) {
+          html += '<div class="se-names">';
+          list.forEach(function (item) {
+            const s = item.student;
+            html += '<span class="se-name-chip">' + escapeHtml(s.name) +
+              ' <span class="se-name-chip__score">' + Math.round(item.score) + '</span>' +
+              ' <button class="se-mini-btn" type="button" data-action="swap" data-gender="' + sec.gender + '" data-event="' + ev.key + '" data-student="' + s.id + '" title="换人">换</button>' +
+              ' <button class="se-mini-btn se-mini-btn--danger" type="button" data-action="remove" data-gender="' + sec.gender + '" data-event="' + ev.key + '" data-student="' + s.id + '" title="移除">×</button>' +
+              '</span>';
+          });
+          if (list.length < quota) {
+            html += '<button class="se-add-btn" type="button" data-action="add" data-gender="' + sec.gender + '" data-event="' + ev.key + '">添加</button>';
+          }
+          if (!list.length) html += '<span class="se-empty-names">还没有人</span>';
+          html += '</div>';
+        } else {
+          if (list.length) {
+            html += '<span class="se-names-text">' + list.map(function (item) { return escapeHtml(item.student.name); }).join('、') + '</span>';
+          } else {
+            html += '<span class="se-empty-names">—</span>';
+          }
+        }
+        html += '</td></tr>';
       });
-      return s;
-    };
-    let html = '<table class="se-table"><thead><tr><th>入选</th><th class="se-left">姓名</th><th>性别</th><th>项目 1</th><th>项目 2</th><th class="se-left">推荐依据</th></tr></thead><tbody>';
-    list.forEach(function (s) {
-      const invalid = s.selected && (s.events.length > ST.constraints.maxEvents || new Set(s.events).size !== s.events.length);
-      const detail = s.events.map(function (k) {
-        const sc = (s.scores[k] || {}).score;
-        return eventName(k) + (sc != null ? ' ' + Math.round(sc) : '');
-      }).join(' / ');
-      html += '<tr class="' + (s.selected ? 'is-selected' : '') + '"' + (invalid ? ' style="background:#FFF5F5"' : '') + '>' +
-        '<td><input type="checkbox" data-role="selected" data-id="' + s.id + '"' + (s.selected ? ' checked' : '') + '></td>' +
-        '<td class="se-left">' + escapeHtml(s.name) + '</td>' +
-        '<td><span class="se-gender se-gender--' + (s.gender === '男' ? 'boy' : 'girl') + '">' + escapeHtml(s.gender || '?') + '</span></td>' +
-        '<td><select data-role="event" data-id="' + s.id + '" data-slot="0"' + (s.selected ? '' : ' disabled') + '>' + opts(s.gender, s.events[0] || '') + '</select></td>' +
-        '<td><select data-role="event" data-id="' + s.id + '" data-slot="1"' + (s.selected ? '' : ' disabled') + '>' + opts(s.gender, s.events[1] || '') + '</select></td>' +
-        '<td class="se-left" style="color:var(--text-muted);font-size:12px;">' + escapeHtml(detail || '—') + '</td>' +
-        '</tr>';
+      html += '</tbody></table></div>';
     });
-    html += '</tbody></table>';
-    return html;
+    box.innerHTML = html;
+  }
+
+  function renderResult() {
+    const v = computeValidation();
+    renderSummary(v);
+    renderEventRoster(v);
+    const btn = $('#seToggleEditBtn');
+    if (btn) btn.textContent = ST.editMode ? '完成调整' : '调整名单';
+    const hint = $('#seEditHint');
+    if (hint) hint.textContent = ST.editMode
+      ? '当前为调整模式：可按项目换人、添加或移除。'
+      : '默认只读；点「调整名单」后可换人、添加或移除。';
+    return v.ok;
+  }
+
+  function openSwap(gender, eventKey, studentId) {
+    const ev = eventByKey(eventKey);
+    if (!ev) return;
+    const current = studentId ? ST.students.filter(function (s) { return s.id === studentId; })[0] : null;
+    const candidates = genderStudents(gender).filter(function (s) {
+      if (s.id === studentId) return false;
+      if (s.events.indexOf(eventKey) >= 0) return false;
+      return s.events.length < ST.constraints.maxEvents;
+    }).map(function (s) {
+      return { s: s, score: (s.scores[eventKey] || {}).score || 0 };
+    }).sort(function (a, b) {
+      return b.score - a.score || a.s.name.localeCompare(b.s.name, 'zh');
+    });
+
+    ST.pendingSwap = { gender: gender, eventKey: eventKey, studentId: studentId };
+    const title = $('#seSwapTitle');
+    const info = $('#seSwapInfo');
+    const listBox = $('#seSwapList');
+    const quota = Number((gender === '男' ? ev.boys : ev.girls) || 0);
+    const count = genderStudents(gender).filter(function (s) {
+      return s.selected && s.events.indexOf(eventKey) >= 0;
+    }).length;
+    if (title) title.textContent = (gender === '男' ? '男子' : '女子') + ev.name + ' · ' + (current ? '换人' : '添加学生');
+    if (info) {
+      info.textContent = '当前 ' + count + '/' + quota + ' 人。' +
+        (current ? ('将把「' + current.name + '」从本项目移除。') : '选择一名学生加入本项目。') +
+        ' 候选人按本项目评分从高到低排列。';
+    }
+    if (listBox) {
+      if (!candidates.length) {
+        listBox.innerHTML = '<div class="se-empty">没有可' + (current ? '替换' : '添加') + '的候选人（都已经报满 ' + ST.constraints.maxEvents + ' 项了）。</div>';
+      } else {
+        listBox.innerHTML = candidates.map(function (c) {
+          return '<button type="button" class="se-candidate" data-id="' + c.s.id + '">' +
+            '<span class="se-candidate__name">' + escapeHtml(c.s.name) + '</span>' +
+            '<span class="se-candidate__meta">已报 ' + c.s.events.length + '/' + ST.constraints.maxEvents + ' 项 · 本项目评分 ' + Math.round(c.score) + '</span>' +
+            '</button>';
+        }).join('');
+      }
+    }
+    const modal = $('#seSwapModal');
+    if (modal) modal.classList.add('show');
+  }
+
+  function closeSwap() {
+    const modal = $('#seSwapModal');
+    if (modal) modal.classList.remove('show');
+    ST.pendingSwap = null;
+  }
+
+  function applyCandidate(id) {
+    if (!ST.pendingSwap) return;
+    const ps = ST.pendingSwap;
+    const next = ST.students.filter(function (s) { return s.id === id; })[0];
+    if (!next) return;
+    if (ps.studentId) {
+      const old = ST.students.filter(function (s) { return s.id === ps.studentId; })[0];
+      if (old) {
+        old.events = old.events.filter(function (k) { return k !== ps.eventKey; });
+        if (!old.events.length) old.selected = false;
+      }
+    }
+    if (next.events.indexOf(ps.eventKey) < 0) next.events.push(ps.eventKey);
+    next.selected = true;
+    closeSwap();
+    renderResult();
+  }
+
+  function removeFromEvent(eventKey, studentId) {
+    const s = ST.students.filter(function (x) { return x.id === studentId; })[0];
+    if (!s) return;
+    s.events = s.events.filter(function (k) { return k !== eventKey; });
+    if (!s.events.length) s.selected = false;
+    renderResult();
   }
 
   function recommend() {
@@ -474,13 +669,15 @@
     assignGender('女');
     const card = $('#seResultCard');
     if (card) card.hidden = false;
-    validateAndRender();
+    ST.editMode = false;
+    renderResult();
     U.toast('已生成推荐名单，可手动调整', 'success');
   }
 
   function resetSelection() {
     ST.students.forEach(function (s) { s.selected = false; s.events = []; });
-    validateAndRender();
+    ST.editMode = false;
+    renderResult();
   }
 
   /* ---------------- 文件 / 示例 ---------------- */
@@ -490,6 +687,7 @@
     ST.classLabel = classLabel || '';
     ST.events = deepEvents();
     ST.constraints = { boys: 13, girls: 13, maxEvents: 2 };
+    ST.editMode = false;
     $('#seEventCard').hidden = false;
     $('#seConstraintCard').hidden = false;
     $('#seResultCard').hidden = true;
@@ -549,7 +747,7 @@
   function loadDemo() {
     const demo = SE.sample.fitness();
     setStudents(demo.students, demo.className, null, null);
-    $('#seFitnessStatus').textContent = '示例数据：30 名虚构学生';
+    $('#seFitnessStatus').textContent = '示例数据：' + demo.students.length + ' 名虚构学生';
     $('#seSheetRow').hidden = true;
     setMsg($('#seFitnessMsg'), '当前为示例数据，姓名和成绩均为虚构。', 'ok');
     U.toast('已加载示例数据', 'success');
@@ -559,25 +757,31 @@
 
   async function exportRoster() {
     readConstraints();
-    const selected = selectedStudents().filter(function (s) { return s.events.length > 0; });
-    if (!selected.length) { U.toast('还没有可导出的入选学生', 'warn'); return; }
-    const ok = validateAndRender();
-    if (!ok) {
-      if (!window.confirm('当前名单还有人数或名额未满足，仍要导出吗？')) return;
-    }
-    const rows = selected.sort(function (a, b) {
-      if (a.gender !== b.gender) return a.gender === '男' ? -1 : 1;
-      return a.name.localeCompare(b.name, 'zh');
-    }).map(function (s) {
-      return { name: s.name, gender: s.gender, events: s.events.map(eventName) };
+    const v = computeValidation();
+    if (!v.boys.length && !v.girls.length) { U.toast('还没有可导出的入选学生', 'warn'); return; }
+    let confirmMsg = '确定要导出「报名名单 xlsx」吗？';
+    if (!v.ok) confirmMsg = '当前名单还有人数或名额未满足。\n\n' + confirmMsg;
+    if (!window.confirm(confirmMsg)) return;
+    const groups = [];
+    ['男', '女'].forEach(function (g) {
+      enabledEvents().forEach(function (ev) {
+        const list = v.groups[g][ev.key] || [];
+        const quota = Number((g === '男' ? ev.boys : ev.girls) || 0);
+        groups.push({
+          event: (g === '男' ? '男子' : '女子') + ev.name,
+          count: list.length,
+          quota: quota,
+          names: list.map(function (item) { return item.student.name; })
+        });
+      });
     });
     try {
       await SE.exporter.roster({
         className: ST.classLabel || '班级',
-        boys: selected.filter(function (s) { return s.gender === '男'; }).length,
-        girls: selected.filter(function (s) { return s.gender === '女'; }).length,
+        boys: v.boys.length,
+        girls: v.girls.length,
         maxEvents: ST.constraints.maxEvents,
-        students: rows
+        groups: groups
       });
     } catch (e) {
       console.error('[SE] roster export error:', e);
@@ -608,6 +812,19 @@
         else if (role === 'boys' || role === 'girls') ev[role] = Math.max(0, Number(t.value) || 0);
         updateConstraintMsg();
       });
+      eventBox.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-role="delete-event"]');
+        if (btn) deleteCustomEvent(btn.getAttribute('data-key'));
+      });
+    }
+
+    const addEventBtn = $('#seAddEventBtn');
+    if (addEventBtn) addEventBtn.addEventListener('click', addCustomEvent);
+    const newEventName = $('#seNewEventName');
+    if (newEventName) {
+      newEventName.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); addCustomEvent(); }
+      });
     }
 
     ['#seBoysTarget', '#seGirlsTarget', '#seMaxEvents', '#seClassName'].forEach(function (sel) {
@@ -624,25 +841,45 @@
     const exp = $('#seExportRosterBtn');
     if (exp) exp.addEventListener('click', exportRoster);
 
-    const roster = $('#seRosterTable');
-    if (roster) {
-      roster.addEventListener('change', function (e) {
-        const t = e.target;
-        const id = t.getAttribute('data-id');
-        const s = ST.students.filter(function (x) { return x.id === id; })[0];
-        if (!s) return;
-        if (t.getAttribute('data-role') === 'selected') {
-          s.selected = !!t.checked;
-          if (!s.selected) s.events = [];
-          validateAndRender();
-        } else if (t.getAttribute('data-role') === 'event') {
-          const slot = Number(t.getAttribute('data-slot'));
-          const v = t.value;
-          s.events[slot] = v;
-          s.events = s.events.filter(function (x) { return x; });
-          validateAndRender();
-        }
+    const toggle = $('#seToggleEditBtn');
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        ST.editMode = !ST.editMode;
+        renderResult();
       });
     }
+
+    const rosterBox = $('#seEventRoster');
+    if (rosterBox) {
+      rosterBox.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const gender = btn.getAttribute('data-gender');
+        const eventKey = btn.getAttribute('data-event');
+        if (action === 'swap') openSwap(gender, eventKey, btn.getAttribute('data-student'));
+        else if (action === 'add') openSwap(gender, eventKey, null);
+        else if (action === 'remove') removeFromEvent(eventKey, btn.getAttribute('data-student'));
+      });
+    }
+
+    const swapClose = $('#seSwapClose');
+    if (swapClose) swapClose.addEventListener('click', closeSwap);
+    const swapModal = $('#seSwapModal');
+    if (swapModal) {
+      swapModal.addEventListener('click', function (e) {
+        if (e.target === swapModal) closeSwap();
+      });
+    }
+    const swapList = $('#seSwapList');
+    if (swapList) {
+      swapList.addEventListener('click', function (e) {
+        const b = e.target.closest('.se-candidate');
+        if (b) applyCandidate(b.getAttribute('data-id'));
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeSwap();
+    });
   };
 })();

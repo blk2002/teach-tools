@@ -13,7 +13,9 @@
       classLabel: '',
       students: [],       // {id,name,gender,metrics:{},scores:{}}
       events: [],         // {key,name,category,boys,girls,enabled,teamOnly}
-      constraints: { boys: 13, girls: 13, maxEvents: 2 }
+      constraints: { boys: 13, girls: 13, maxEvents: 2 },
+      editMode: false,
+      pendingSwap: null
     },
     stage2: {
       parsed: null,

@@ -92,8 +92,19 @@
 
           <div class="card se-card" id="seEventCard" hidden>
             <div class="se-step-title"><span>2</span> 选择报名项目与名额</div>
-            <p class="se-hint">勾选本次运动会要报名的项目，并设置男女名额。4×100 米接力只输出队伍行，不参与个人项目名额。</p>
+            <p class="se-hint">勾选本次运动会要报名的项目，并设置男女名额。4×100 米接力只输出队伍行，不参与个人项目名额。学校有额外项目时，可以在下面手动添加。</p>
             <div class="se-table-wrap" id="seEventTable"></div>
+            <div class="se-add-event">
+              <span class="se-add-event__label">添加自定义项目：</span>
+              <input type="text" id="seNewEventName" placeholder="如：立定跳远 / 50米">
+              <select id="seNewEventCategory">
+                <option value="track">径赛</option>
+                <option value="field">田赛</option>
+              </select>
+              <label>男 <input type="number" id="seNewEventBoys" value="3" min="0" max="30"></label>
+              <label>女 <input type="number" id="seNewEventGirls" value="3" min="0" max="30"></label>
+              <button class="btn btn-secondary btn-sm" id="seAddEventBtn" type="button">＋ 添加项目</button>
+            </div>
           </div>
 
           <div class="card se-card" id="seConstraintCard" hidden>
@@ -120,13 +131,14 @@
           </div>
 
           <div class="card se-card" id="seResultCard" hidden>
-            <div class="se-step-title"><span>4</span> 推荐名单与手动调整</div>
-            <div class="se-validation" id="seValidation"></div>
+            <div class="se-step-title"><span>4</span> 报名名单（按项目）</div>
+            <div class="se-summary" id="seValidation"></div>
             <div class="se-actions">
               <button class="btn btn-primary" id="seExportRosterBtn" type="button">导出报名名单 xlsx</button>
-              <span class="se-hint">勾选/取消入选，或直接改项目；下方会实时校验人数和名额。</span>
+              <button class="btn btn-secondary" id="seToggleEditBtn" type="button">调整名单</button>
+              <span class="se-hint" id="seEditHint">默认只读；点「调整名单」后可换人、添加或移除。</span>
             </div>
-            <div class="se-table-wrap se-table-wrap--roster" id="seRosterTable"></div>
+            <div class="se-event-roster" id="seEventRoster"></div>
           </div>
 
         </section>
@@ -183,7 +195,9 @@
             </div>
             <div class="se-actions">
               <button class="btn btn-primary" id="seExportScheduleBtn" type="button">导出赛程表 xlsx</button>
+              <button class="btn btn-secondary" id="seExportPdfBtn" type="button">导出赛程表 PDF（横向）</button>
               <button class="btn btn-secondary" id="seRefreshPreviewBtn" type="button">刷新预览</button>
+              <span class="se-hint">xlsx 可继续编辑；PDF 为横向 A4 单页，内容多时建议行距选「紧凑」。</span>
             </div>
             <div class="se-message" id="sePreviewMsg"></div>
             <div class="se-preview" id="sePreview"></div>
@@ -193,6 +207,20 @@
 
       </div>
     </main>
+  </div>
+
+  <!-- 换人弹窗 -->
+  <div class="modal-overlay" id="seSwapModal">
+    <div class="modal se-swap-modal">
+      <div class="modal-header">
+        <h3 id="seSwapTitle">选择参赛学生</h3>
+        <button class="modal-close" id="seSwapClose" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="se-swap-info" id="seSwapInfo"></div>
+        <div class="se-swap-list" id="seSwapList"></div>
+      </div>
+    </div>
   </div>
 
   <!-- 反馈弹窗 -->
@@ -234,6 +262,8 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
   <script src="../../js/supabase.js?v=2026sep01-41"></script>
   <script src="../../js/auth.js?v=2026sep03-1"></script>
